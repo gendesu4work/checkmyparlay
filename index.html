@@ -196,6 +196,10 @@ small.lvs{display:block;color:var(--ink);font-weight:600;font-variant-numeric:ta
 .add:hover{border-color:var(--acc-tx);color:var(--acc-tx)}
 .add.on{background:var(--acc);border-color:var(--acc-tx);color:var(--acc-ink);font-size:14px}
 .empty{color:var(--dim);font-size:13px;padding:8px 2px}
+.sgcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 4px;display:grid;gap:10px}
+.sgcard table{width:100%}
+.sgsum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sgsum>b{font-size:22px}.sgsum b.g{color:var(--green)}.sgsum b.r{color:var(--red)}.sgsum b.a{color:var(--amber)}
+.sgcard .btn{justify-self:start}
 .ph.stack{flex-direction:column;align-items:stretch;gap:10px}
 .phrow{display:flex;align-items:center;gap:10px;min-height:36px}
 .phrow .hint{margin-left:auto;font-size:12px;color:var(--dim)}
@@ -664,7 +668,7 @@ dialog#upgrade::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
     <div class="ph stack">
       <div class="phrow" id="crumbs"></div>
       <div class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="text" enterkeyhint="search" placeholder="Search any player" autocomplete="off" aria-label="Search any player"><button class="clr" id="qclr" aria-label="Clear search">×</button></div>
+        <input id="q" type="text" enterkeyhint="search" placeholder="Search a player, or e.g. tatum 20 points" autocomplete="off" aria-label="Search any player"><button class="clr" id="qclr" aria-label="Clear search">×</button></div>
     </div>
     <div class="pb">
       <div id="browse"></div>
@@ -1188,16 +1192,59 @@ $('#q').addEventListener('input', e => {
   $('#sbox').classList.toggle('has', !!e.target.value);
   if (q.length < 3) { if (browse.mode==='search') { browse = browse.prev || {mode:'home'}; drawBrowse(); } return; }
   browse = {mode:'search', q, prev: browse.mode==='search' ? browse.prev : browse}; drawBrowse(); $('#find').scrollTop = 0;
+  const pq = parseStatQuery(q); browse.pq = pq;
   qT = setTimeout(async () => {
     try {
-      const d = await getJSON(`${API}/search?limit=10&type=player&sport=basketball&league=nba&query=${encodeURIComponent(q)}`);
+      const d = await getJSON(`${API}/search?limit=10&type=player&sport=basketball&league=nba&query=${encodeURIComponent(pq ? pq.name : q)}`);
       if (browse.q !== q) return;
       const items = (d.items||[]).filter(i=>i.league==='nba');
-      browse.html = items.length ? items.map(i => playerRow(i.id, {name:i.displayName, img:headshot(i.id)})).join('') : '<div class="empty">No NBA players match that name.</div>';
+      const rows = items.map(i => playerRow(i.id, {name:i.displayName, img:headshot(i.id)}));
+      if (pq && items.length) {
+        browse.html = '<div class="skel"></div><div class="skel"></div>'; drawBrowse();
+        const top = items[0].id; loadPlayer(top); await lpm[top];
+        if (browse.q !== q) return;
+        browse.html = statGamesHTML(top, pq) + (rows.length > 1 ? `<div class="sec">Other players matching “${esc(pq.name)}”</div>${rows.slice(1).join('')}` : '');
+      } else browse.html = rows.length ? rows.join('') : '<div class="empty">No NBA players match that name.</div>';
     } catch (err) { browse.html = `<div class="empty r">Search failed (${esc(err.message)}).</div>`; }
     drawBrowse();
   }, 300);
 });
+
+/* Stat search: "jayson tatum 20 points" (also "tatum 20+ pts", "tatum 8 reb up", "curry 5 threes")
+   lists every game this season where the player reached that number or more. No stat word means points. */
+const QWORDS = {pts:'pts',pt:'pts',point:'pts',points:'pts',puntos:'pts',reb:'reb',rebound:'reb',rebounds:'reb',rebs:'reb',ast:'ast',assist:'ast',assists:'ast',
+  '3pm':'3pm','3pt':'3pm','3ptm':'3pm','3s':'3pm',three:'3pm',threes:'3pm',tres:'3pm',pra:'pra',pa:'pa',pr:'pr',ra:'ra',stl:'stl',steal:'stl',steals:'stl',blk:'blk',block:'blk',blocks:'blk'};
+const QFILL = new Set(['up','plus','or','more','over','and','above','pataas','+','o']);
+function parseStatQuery(q){
+  const w = q.toLowerCase().replace(/(\d)\+/g, '$1 +').replace(/(\d)(pts|reb|ast|3pm)\b/g, '$1 $2').split(/\s+/).filter(Boolean);
+  let n = null, stat = null; const name = [];
+  for (const t of w) {
+    if (n === null && /^\d{1,3}$/.test(t)) n = +t;
+    else if (!stat && QWORDS[t]) stat = QWORDS[t];
+    else if (!QFILL.has(t)) name.push(t);
+  }
+  if (n === null || name.join('').length < 3) return null;
+  return {name: name.join(' '), n, stat: stat || 'pts'};
+}
+function statGamesHTML(id, pq){
+  const c = cache[id] || {}, d = D(id);
+  if (!d) return `<div class="empty r">Could not load this player (${esc(c.err || 'no data')}).</div>`;
+  const row = playerRow(id, {name:d.name, img:d.img, abbr:d.abbr, pos:d.pos, jersey:d.jersey});
+  const lbl = STATS[pq.stat][0].toLowerCase();
+  if (!isPro() && !FREE_STATS.has(pq.stat))
+    return row + `<div class="sgcard"><p class="empty">${LOCK} ${esc(STATS[pq.stat][0])} is a Pro stat. Free search covers points, rebounds, assists and 3-pointers.</p><button class="btn sm pri" data-upgrade="props" data-id="${esc(id)}">Unlock Pro · ₱249</button></div>`;
+  const f = STATS[pq.stat][1], all = d.games, hit = all.filter(g => f(g) >= pq.n);
+  const pct = all.length ? Math.round(hit.length / all.length * 100) : 0;
+  const cl = !all.length ? '' : pct >= 60 ? 'g' : pct < 40 ? 'r' : 'a';
+  const base = {pts:'pts',reb:'reb',ast:'ast','3pm':'tpm'}[pq.stat], cols = [['MIN','min'],['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm']];
+  const table = hit.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Opp</th><th>Result</th>${base?'':`<th>${esc(SHORT[pq.stat])}</th>`}${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+    ${hit.map(g => `<tr><td>${esc(fmtD(g.date))}</td><td>${esc(g.opp)}</td><td>${esc(g.res)} ${esc(g.score)}</td>${base?'':`<td class="hit">${f(g)}</td>`}${cols.map(([,k])=>`<td class="${k===base?'hit':''}">${g[k]}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`;
+  return `<div class="sec">${esc(d.name)} · ${pq.n}+ ${esc(lbl)}</div>${row}
+    <div class="sgcard"><div class="sgsum"><b class="${cl}">${hit.length} of ${all.length}</b><span>games this season with <b>${pq.n}+ ${esc(lbl)}</b> (${pct}%)</span></div>
+    ${table}
+    <button class="btn sm pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n}">Research over ${esc(pq.n - 0.5)} ${esc(lbl)} →</button></div>`;
+}
 
 function chart(id){
   const s = S(id), f = STATS[s.stat][1], l = lineFor(id);
@@ -1468,6 +1515,7 @@ function legChanged(){ persist(); drawSlip(); drawResearch(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset, id = ds.id;
+  if (ds.statq) { const s = S(ds.statq); s.stat = ds.stat; s.part = ''; s.under = false; s.lines[ds.stat] = +ds.n - 0.5; persist(); return view(ds.statq); }
   if (ds.tab) {
     // Tapping Find while already on it goes back up to games & teams.
     if (ds.tab === 'find' && route.v !== 'research' && route.v !== 'slip' && b.closest('nav.tabs')) { if (browse.mode==='search') return clearSearch(); if (route.t) return go({t:''}); }
