@@ -213,6 +213,42 @@ small.lvs{display:block;color:var(--ink);font-weight:600;font-variant-numeric:ta
 .qnums button.on{border-color:var(--acc-tx);background:rgba(var(--acc-rgb),.15)}
 .qavg{font-size:12px;color:var(--dim);margin:0}
 .sgedit{display:grid;gap:6px;padding-top:2px}.sgedit>small{font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+/* Search player card */
+.pc{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 10px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg));padding:12px;display:grid;gap:12px;--tc:var(--acc);--ta:var(--acc)}
+.pc::before{content:"";position:absolute;inset:0 0 auto 0;height:260px;background:radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--tc) 38%,transparent),transparent 70%);z-index:-1}
+.pctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pctabs::-webkit-scrollbar{display:none}
+.pctabs button{flex:none;min-height:32px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--dim);display:inline-flex;align-items:center;gap:4px}
+.pctabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pchero{display:flex;gap:8px;align-items:flex-end}
+.pcinfo{flex:1;min-width:0}
+.pcinfo h1{margin:0;font:800 34px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
+.pcnext{margin:6px 0 0;font:700 17px/1.2 "Barlow Condensed",sans-serif}
+.pcmeta{margin:2px 0 0;font-size:12px;color:var(--dim)}
+.pclab{margin:12px 0 0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-tx)}
+.pcbig{margin:0;font:800 64px/1 "Barlow Condensed",sans-serif}.pcbig span{font-size:22px;margin-left:4px;color:var(--ink)}
+.pchero img{width:150px;height:110px;object-fit:cover;object-position:top;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.pcchart{border-top:1px solid var(--line);padding-top:10px}
+.pchd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.pchd span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.pchd b{font:700 17px "Barlow Condensed",sans-serif;color:var(--acc-tx)}
+.pcbars{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:120px;align-items:end;padding-bottom:18px}
+.pcline{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.4);z-index:2;pointer-events:none}
+.pcb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.pcb i{display:flex;align-items:flex-end;justify-content:center;min-height:26px;box-sizing:border-box;border-radius:8px 8px 4px 4px;background:var(--raise2);border:1px solid var(--line);padding-bottom:6px}
+.pcb i.ok{background:linear-gradient(180deg,var(--green),color-mix(in srgb,var(--green) 70%,#000));border-color:var(--green);box-shadow:0 0 14px rgba(46,212,122,.35)}
+.pcb i b{font:800 17px "Barlow Condensed",sans-serif}.pcb i.ok b{color:#04150b}
+.pcb small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--dim)}
+.pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pct{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.pct b{font:800 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pct small{font-size:11px;color:var(--dim)}
+.pct b.r,.pch2h .r{color:var(--red)}.pct b.g,.pch2h .g{color:var(--green)}
+.pcsec{display:grid;gap:6px}.pcsec h4{margin:0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pch2h{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:4px}
+.pch2h>span,.pcseas>span{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 4px;display:grid;text-align:center;min-width:0}
+.pch2h>span:first-child{text-align:left;padding-left:8px}.pch2h>span:first-child small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pch2h b,.pcseas b{font:800 18px/1.1 "Barlow Condensed",sans-serif}.pch2h small,.pcseas small{font-size:10px;font-weight:700;color:var(--dim)}
+.pch2h>span.on,.pcseas>span.on{border-color:var(--acc-tx);background:rgba(var(--acc-rgb),.12)}
+.pcseas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.pcacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+@media(max-width:520px){.pcinfo h1{font-size:28px}.pcbig{font-size:54px}.pchero img{width:110px;height:84px}.pcseas{grid-template-columns:repeat(4,minmax(0,1fr))}.pct b{font-size:18px}}
 .sgbar{height:6px;border-radius:99px;background:var(--raise2);overflow:hidden}.sgbar i{display:block;height:100%;border-radius:99px}
 .ph.stack{flex-direction:column;align-items:stretch;gap:10px}
 .phrow{display:flex;align-items:center;gap:10px;min-height:36px}
@@ -872,7 +908,7 @@ function loadPlayer(id){
     }
     gs.sort((x,y)=>(y.date||0)-(x.date||0));
     const inj = (a.injuries||[])[0];
-    cache[id] = {games:gs, name:a.displayName||'', team:a.team?.displayName||'', abbr:a.team?.abbreviation||'', pos:a.position?.displayName||'',
+    cache[id] = {games:gs, name:a.displayName||'', team:a.team?.displayName||'', abbr:a.team?.abbreviation||'', tid:a.team?.id||'', pos:a.position?.displayName||'',
       col: teamCol(a.team?.id, a.team?.color, a.team?.alternateColor), tlogo: (a.team?.logos||[]).find(l=>(l.rel||[]).includes('default'))?.href || teamBy(a.team?.id||'')?.logo || '',
       jersey:a.jersey||'', img:a.headshot?.href||headshot(id),
       status: inj ? `${inj.status||'Injured'}${inj.details?.type?' · '+inj.details.type:''}` : (a.status?.name && a.status.name!=='Active' ? a.status.name : ''),
@@ -1134,7 +1170,7 @@ async function loadStandings(){
     const j = await getJSON('https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings');
     for (const c of j.children || []) for (const e of c.standings?.entries || []) {
       const v = Object.fromEntries((e.stats||[]).map(x => [x.name, x.summary ?? x.displayValue]));
-      recs[e.team.id] = {rec:v.overall || `${v.wins}-${v.losses}`, seed:+v.playoffSeed || null, conf:c.abbreviation, streak:v.streak || '', last10:v['Last Ten Games'] || '', home:v.Home || '', road:v.Road || '', gb:v.gamesBehind || ''};
+      recs[e.team.id] = {rec:v.overall || `${v.wins}-${v.losses}`, seed:+v.playoffSeed || null, conf:c.abbreviation, streak:v.streak || '', last10:v['Last Ten Games'] || '', home:v.Home || '', road:v.Road || '', gb:v.gamesBehind || '', opa:parseFloat(v.avgPointsAgainst) || null};
     }
     drawBrowse(); if (sel) drawResearch();
   } catch {}
@@ -1206,7 +1242,7 @@ $('#q').addEventListener('input', e => {
   $('#sbox').classList.toggle('has', !!e.target.value);
   if (q.length < 3) { if (browse.mode==='search') { browse = browse.prev || {mode:'home'}; drawBrowse(); } return; }
   browse = {mode:'search', q, prev: browse.mode==='search' ? browse.prev : browse}; drawBrowse(); $('#find').scrollTop = 0;
-  const pq = parseStatQuery(q); browse.pq = pq;
+  const pq = parseStatQuery(q) || {name:q, n:null, stat:'pts'}; browse.pq = pq;
   qT = setTimeout(async () => {
     try {
       const d = await getJSON(`${API}/search?limit=10&type=player&sport=basketball&league=nba&query=${encodeURIComponent(pq ? pq.name : q)}`);
@@ -1250,49 +1286,91 @@ function howOftenCard(){
   return `<div class="hocard"><div class="hohd"><span class="hoic" aria-hidden="true">🔥</span><div><b>How often does a player hit it?</b><span>Type a name and a number, like <q>Tatum 20 points</q>. You'll see every game they reached it this season.</span></div></div>
     <div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div>`;
 }
-// Stat tabs + number buttons. On a name search they run the check; on a result they change it.
-function qpicker(id, name, stat, cur){
-  const d = D(id), f = STATS[stat][1], av = d && d.games.length ? avg(d.games, f) : null;
-  return `<div class="qseg" role="tablist">${QSTATS.map(([k,lb])=>`<button role="tab" aria-selected="${k===stat}" class="${k===stat?'on':''}" data-qpick="${esc(id)}" data-qn="${esc(name)}" data-qs="${k}">${lb}</button>`).join('')}</div>
-    <div class="qnums">${QSTEPS[stat].map(n => { const h = d ? d.games.filter(g=>f(g)>=n).length : null;
-      return `<button class="${n===cur?'on':''}" data-qex="${esc(name)}" data-n="${n}" data-qs="${stat}"><b>${n}+</b>${h==null?'':`<small>${h}/${d.games.length}</small>`}</button>`; }).join('')}</div>
-    ${av!=null?`<p class="qavg">Season average: <b>${f1(av)}</b> ${esc(STATS[stat][0].toLowerCase())} in ${d.games.length} games</p>`:''}`;
+// Next game for a team: first unfinished game on its ESPN schedule, fetched once per team.
+const nextEv = {};
+function nextGame(tid){
+  if (!tid) return null;
+  if (!(tid in nextEv)) { nextEv[tid] = undefined;
+    getJSON(`${SITE}/teams/${tid}/schedule`).then(j => {
+      const e = (j.events||[]).filter(x => x.competitions?.[0]?.status?.type?.state !== 'post').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];
+      const c = e?.competitions?.[0], cs = c?.competitors || [];
+      const me = cs.find(x=>x.team?.id===tid), op = cs.find(x=>x.team?.id!==tid);
+      nextEv[tid] = me && op ? {date:new Date(e.date), home:me.homeAway==='home', opp:op.team.abbreviation, oppId:op.team.id, venue:c.venue?.fullName||'', state:c.status?.type?.state||'pre'} : null;
+    }).catch(() => { nextEv[tid] = null; }).finally(() => { if (browse.mode === 'search') drawBrowse(); });
+  }
+  return nextEv[tid];
+}
+const ngWhen = ng => { const d = ng.date, today = d.toDateString() === new Date().toDateString();
+  return (today ? '' : d.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}) + ' · ') + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); };
+// Opponent defence from standings: rank by points allowed per game (1 = fewest).
+function defRank(tid){
+  const all = Object.entries(recs).filter(([,r])=>r.opa).sort((x,y)=>x[1].opa-y[1].opa);
+  const i = all.findIndex(([t])=>t===tid); return i < 0 ? null : {rank:i+1, n:all.length, opa:all[i][1].opa};
+}
+const PSTATS = [['pts','Points','PTS'],['reb','Rebounds','REB'],['ast','Assists','AST'],['3pm','3-Pointers','3PM'],['pra','Pts + Reb + Ast','PRA']];
+const fmtN = v => Number.isInteger(v) ? String(v) : f1(v);
+function playerCard(id, pq){
+  const d = D(id), stat = pq.stat, f = STATS[stat][1], ps = PSTATS.find(x=>x[0]===stat) || [stat, STATS[stat][0], SHORT[stat]];
+  const ng = nextGame(d.tid), oppT = ng && teamBy(ng.oppId);
+  // Recent games in the same setting as the next game (home or away), else just the last 6.
+  const split = ng ? d.games.filter(g => ng.home ? g.opp.startsWith('vs') : g.opp.startsWith('@')) : d.games;
+  const six = (split.length >= 3 ? split : d.games).slice(0, 6), where = split.length >= 3 && ng ? (ng.home ? 'home ' : 'away ') : '';
+  const av6 = avg(six, f), line = pq.n ?? Math.round(av6*10)/10, hits = six.filter(g=>f(g)>=line).length;
+  const max = Math.max(line, ...six.map(f), 1);
+  const tabs = `<div class="pctabs" role="tablist">${PSTATS.map(([k,lb])=>!isPro() && !FREE_STATS.has(k) ? `<button class="lk" data-upgrade="props" data-id="${esc(id)}">${LOCK}${lb}</button>` : `<button role="tab" aria-selected="${k===stat}" class="${k===stat?'on':''}" data-pcs="${k}">${lb}</button>`).join('')}</div>`;
+  const nextTxt = ng ? `${ng.home?'vs':'@'} ${esc(ng.opp)} · ${esc(ng.state==='in'?'Live now':ngWhen(ng))}` : ng === undefined ? '<span class="dim">Loading next game…</span>' : 'No game scheduled';
+  const bars = [...six].reverse().map(g => { const v = f(g), ok = v >= line;
+    return `<div class="pcb"><i class="${ok?'ok':''}" style="height:${Math.max(v ? 4 : 2, v/max*100)}%"><b>${fmtN(v)}</b></i><small>${esc(g.opp.replace('vs ','').replace('@',''))}</small></div>`; }).join('');
+  const l5 = d.games.slice(0,5), dr = ng && defRank(ng.oppId);
+  const defTile = dr ? (() => { const few = dr.rank <= dr.n/2, k = few ? dr.rank : dr.n + 1 - dr.rank, cls = k <= 10 ? (few ? 'r' : 'g') : '';
+      return `<div class="pct"><b class="${cls}">${k===1?'':ord(k)+'-'}${few?'fewest':'most'}</b><small>${esc(ng.opp)} points allowed (${f1(dr.opa)})</small></div>`; })()
+    : `<div class="pct"><b>${esc(d.abbr||'–')}</b><small>${esc(d.team||'')}</small></div>`;
+  const h2h = ng ? d.games.filter(g => g.opp.replace('vs ','').replace('@','') === ng.opp) : [];
+  const h2hHTML = ng ? `<div class="pcsec"><h4>Head to head · vs ${esc(ng.opp)} · this season</h4>${h2h.length ? h2h.map(g => `<div class="pch2h"><span><b>${esc(fmtD(g.date))}</b><small class="${g.res==='W'?'g':g.res==='L'?'r':''}">${esc(g.opp)} · ${esc(g.res)} ${esc(g.score)}</small></span>${[['MIN','min'],['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm']].map(([lb,k])=>`<span class="${(ps[2]===lb)?'on':''}"><b>${g[k]}</b><small>${lb}</small></span>`).join('')}</div>`).join('') : `<p class="empty">No games against ${esc(ng.opp)} yet this season.</p>`}</div>` : '';
+  const seas = [['MIN',g=>g.min],['PTS',g=>g.pts],['REB',g=>g.reb],['AST',g=>g.ast],['3PM',g=>g.tpm],['STL',g=>g.stl],['BLK',g=>g.blk],['TO',g=>g.to]];
+  const seasHTML = `<div class="pcsec"><h4>Season averages · ${d.games.length} games</h4><div class="pcseas">${seas.map(([lb,fn])=>`<span class="${ps[2]===lb?'on':''}"><b>${f1(avg(d.games,fn))}</b><small>${lb}</small></span>`).join('')}</div></div>`;
+  const steps = QSTEPS[stat] || [20,25,30,35,40];
+  const chips = `<div class="pcsec"><h4>How often this season · tap a number</h4><div class="qnums">${steps.map(n => `<button class="${n===pq.n?'on':''}" data-pcn="${n}"><b>${n}+</b><small>${d.games.filter(g=>f(g)>=n).length}/${d.games.length}</small></button>`).join('')}</div></div>`;
+  return `<div class="pc${d.col?' tm':''}"${d.col?` style="--tc:${d.col.tc};--ta:${d.col.ta}"`:''}>
+    ${tabs}
+    <div class="pchero"><div class="pcinfo">
+      <h1>${esc(d.name)}</h1>
+      <p class="pcnext">${nextTxt}</p>
+      <p class="pcmeta">${esc([d.abbr, d.pos, d.jersey?'#'+d.jersey:'', ng?.venue].filter(Boolean).join(' · '))}${d.status?` · <span class="r">${esc(d.status)}</span>`:''}</p>
+      <p class="pclab">${esc(ps[1])} · average, last ${six.length} ${where}games</p>
+      <p class="pcbig">${f1(av6)}<span>${esc(ps[2])}</span></p>
+    </div><img src="${esc(d.img)}" alt=""></div>
+    <div class="pcchart"><div class="pchd"><span>Last ${six.length} ${where}games</span><b>${fmtN(line)}+ in ${hits} of ${six.length}</b></div>
+      <div class="pcbars"><span class="pcline" style="bottom:calc(18px + (100% - 18px) * ${(line/max).toFixed(4)})"></span>${bars}</div></div>
+    <div class="pctiles"><div class="pct"><b>${f1(avg(l5,f))}</b><small>Average, last 5</small></div>
+      <div class="pct"><b>${ng ? `${ng.home?'vs':'@'} ${esc(ng.opp)}` : '–'}</b><small>${ng ? esc(ng.state==='in'?'Live now':ngWhen(ng)) : 'Next game'}</small></div>${defTile}</div>
+    ${h2hHTML}${seasHTML}${chips}
+  </div>`;
 }
 function searchHTML(){
   const b = browse, items = b.items, pq = b.pq;
   if (b.err) return `<div class="empty r">Search failed (${esc(b.err)}).</div>`;
-  if (!items) return `<div class="sec">Players matching “${esc(b.q)}”</div><div class="skel"></div><div class="skel"></div>`;
-  if (!items.length) return `<div class="sec">Players matching “${esc(pq ? pq.name : b.q)}”</div><div class="empty">No NBA players match that name.</div>`;
+  if (!items) return `<div class="skel" style="height:320px"></div>`;
+  if (!items.length) return `<div class="sec">Players matching “${esc(pq.name)}”</div><div class="empty">No NBA players match that name.</div>`;
   const rows = items.map(i => playerRow(i.id, {name:i.displayName, img:headshot(i.id)}));
-  const top = items[0], id = top.id, c = cache[id] || {}, d = D(id), name = d?.name || top.displayName;
-  const others = rows.length > 1 ? `<div class="sec">Other players matching “${esc(pq ? pq.name : b.q)}”</div>${rows.slice(1).join('')}` : '';
-  if (!pq) {
-    // Plain name search: offer the check right under the player, one tap away.
-    const st = b.qstat || 'pts';
-    return `<div class="sec">Players matching “${esc(b.q)}”</div>${rows[0]}
-      <div class="sgcard"><div class="hohd"><span class="hoic" aria-hidden="true">🔥</span><div><b>How often does ${esc(lastName(name))} get…</b><span>Tap a number to see every game they reached it.</span></div></div>
-      ${c.loading ? '<div class="skel"></div>' : qpicker(id, name, st, null)}</div>${others}`;
+  const id = items[0].id, c = cache[id] || {}, d = D(id);
+  const others = rows.length > 1 ? `<div class="sec">Other players matching “${esc(pq.name)}”</div>${rows.slice(1).join('')}` : '';
+  if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
+  if (!isPro() && !FREE_STATS.has(pq.stat)) pq.stat = 'pts';
+  const f = STATS[pq.stat][1], lbl = STATS[pq.stat][0].toLowerCase(), on = inSlip(id);
+  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button><button class="btn" data-add="${esc(id)}">${on?'✓ On slip':'+ Add to slip'}</button></div>`;
+  let list = '';
+  if (pq.n != null) {
+    const all = d.games, hit = all.filter(g => f(g) >= pq.n), pct = all.length ? Math.round(hit.length / all.length * 100) : 0;
+    const cl = !all.length ? '' : pct >= 60 ? 'g' : pct < 40 ? 'r' : 'a';
+    const base = {pts:'pts',reb:'reb',ast:'ast','3pm':'tpm'}[pq.stat], cols = [['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm'],['MIN','min']].filter(c=>c[1]!==base);
+    list = `<div class="sgcard"><div class="sgsum"><b class="${cl}">${hit.length} of ${all.length}</b><span>games this season with <b>${pq.n}+ ${esc(lbl)}</b> (${pct}%)</span></div>
+      <div class="sgbar" aria-hidden="true"><i class="bg-${cl||'g'}" style="width:${pct}%"></i></div>
+      ${hit.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Opp</th><th>${esc(SHORT[pq.stat])}</th><th>Result</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+      ${hit.map(g => `<tr><td>${esc(fmtD(g.date))}</td><td>${esc(g.opp)}</td><td class="hit">${f(g)}</td><td>${esc(g.res)} ${esc(g.score)}</td>${cols.map(([,k])=>`<td>${g[k]}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`}</div>`;
   }
-  if (!d) return c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel"></div><div class="skel" style="height:160px"></div>`;
-  const row = playerRow(id, {name:d.name, img:d.img, abbr:d.abbr, pos:d.pos, jersey:d.jersey});
-  const lbl = STATS[pq.stat][0].toLowerCase();
-  if (!isPro() && !FREE_STATS.has(pq.stat))
-    return row + `<div class="sgcard"><p class="empty">${LOCK} ${esc(STATS[pq.stat][0])} is a Pro stat. Free search covers points, rebounds, assists and 3-pointers.</p><button class="btn sm pri" data-upgrade="props" data-id="${esc(id)}">Unlock Pro · ₱249</button></div>` + others;
-  const f = STATS[pq.stat][1], all = d.games, hit = all.filter(g => f(g) >= pq.n);
-  const pct = all.length ? Math.round(hit.length / all.length * 100) : 0;
-  const cl = !all.length ? '' : pct >= 60 ? 'g' : pct < 40 ? 'r' : 'a';
-  // The searched stat sits right after the opponent, so it is visible on a phone without scrolling the table.
-  const base = {pts:'pts',reb:'reb',ast:'ast','3pm':'tpm'}[pq.stat], cols = [['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm'],['MIN','min']].filter(c=>c[1]!==base);
-  const table = hit.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Opp</th><th>${esc(SHORT[pq.stat])}</th><th>Result</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
-    ${hit.map(g => `<tr><td>${esc(fmtD(g.date))}</td><td>${esc(g.opp)}</td><td class="hit">${f(g)}</td><td>${esc(g.res)} ${esc(g.score)}</td>${cols.map(([,k])=>`<td>${g[k]}</td>`).join('')}</tr>`).join('')}
-    </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`;
-  const picker = QSTEPS[pq.stat] ? `<div class="sgedit"><small>Try another number or stat</small>${qpicker(id, d.name, pq.stat, pq.n)}</div>` : '';
-  return `<div class="sec">${esc(d.name)} · ${pq.n}+ ${esc(lbl)}</div>${row}
-    <div class="sgcard"><div class="sgsum"><b class="${cl}">${hit.length} of ${all.length}</b><span>games this season with <b>${pq.n}+ ${esc(lbl)}</b> (${pct}%)</span></div>
-    <div class="sgbar" aria-hidden="true"><i class="bg-${cl||'g'}" style="width:${pct}%"></i></div>
-    ${picker}
-    ${table}
-    <button class="btn sm pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n}">Research over ${esc(pq.n - 0.5)} ${esc(lbl)} →</button></div>${others}`;
+  return playerCard(id, pq) + acts + list + others;
 }
 
 function chart(id){
@@ -1565,8 +1643,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset, id = ds.id;
   if (ds.qex) return runQ(ds.qex, +ds.n, ds.qs);
-  if (ds.qpick) { if (browse.pq) { const d = D(ds.qpick), f = STATS[ds.qs][1]; const av = d && d.games.length ? avg(d.games, f) : QSTEPS[ds.qs][2]; return runQ(ds.qn, QSTEPS[ds.qs].reduce((a,n)=>Math.abs(n-av)<Math.abs(a-av)?n:a), ds.qs); } browse.qstat = ds.qs; return drawBrowse(); }
-  if (ds.statq) { const s = S(ds.statq); s.stat = ds.stat; s.part = ''; s.under = false; s.lines[ds.stat] = +ds.n - 0.5; persist(); return view(ds.statq); }
+  if (ds.pcs || ds.pcn) { const pq = browse.pq; if (!pq) return;
+    if (ds.pcs) { pq.stat = ds.pcs; pq.n = null; } else pq.n = +ds.pcn === pq.n ? null : +ds.pcn;
+    const d = D(browse.items?.[0]?.id); $('#q').value = `${d?.name || pq.name}${pq.n!=null ? ` ${pq.n} ${qword(pq.stat)}` : ''}`;
+    return drawBrowse(); }
+  if (ds.statq) { const s = S(ds.statq); s.stat = ds.stat; s.part = ''; s.under = false; if (ds.n) s.lines[ds.stat] = +ds.n - 0.5; persist(); return view(ds.statq); }
   if (ds.tab) {
     // Tapping Find while already on it goes back up to games & teams.
     if (ds.tab === 'find' && route.v !== 'research' && route.v !== 'slip' && b.closest('nav.tabs')) { if (browse.mode==='search') return clearSearch(); if (route.t) return go({t:''}); }
