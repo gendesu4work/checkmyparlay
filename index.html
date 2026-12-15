@@ -213,42 +213,65 @@ small.lvs{display:block;color:var(--ink);font-weight:600;font-variant-numeric:ta
 .qnums button.on{border-color:var(--acc-tx);background:rgba(var(--acc-rgb),.15)}
 .qavg{font-size:12px;color:var(--dim);margin:0}
 .sgedit{display:grid;gap:6px;padding-top:2px}.sgedit>small{font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-/* Search player card */
-.pc{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 10px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg));padding:12px;display:grid;gap:12px;--tc:var(--acc);--ta:var(--acc)}
-.pc::before{content:"";position:absolute;inset:0 0 auto 0;height:260px;background:radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--tc) 38%,transparent),transparent 70%);z-index:-1}
-.pctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.pctabs::-webkit-scrollbar{display:none}
-.pctabs button{flex:none;min-height:32px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--dim);display:inline-flex;align-items:center;gap:4px}
+/* Search player card: one card, same section header everywhere, one stat table so columns line up. */
+.pc{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 10px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg));--tc:var(--acc);--ta:var(--acc)}
+.pc::before{content:"";position:absolute;inset:0 0 auto 0;height:280px;background:radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--tc) 38%,transparent),transparent 70%);z-index:-1}
+.pc>*{padding-left:16px;padding-right:16px}
+.pctabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:14px}
+.pctabs button{min-height:34px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--dim);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pchero{display:flex;gap:8px;align-items:flex-end}
-.pcinfo{flex:1;min-width:0}
+.pctabs button.lk .lki{width:12px;height:12px;flex:none}
+.pchero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;padding-top:16px}
+.pcinfo{min-width:0;display:grid;gap:8px}
 .pcinfo h1{margin:0;font:800 34px/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em}
-.pcnext{margin:6px 0 0;font:700 17px/1.2 "Barlow Condensed",sans-serif}
-.pcmeta{margin:2px 0 0;font-size:12px;color:var(--dim)}
-.pclab{margin:12px 0 0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-tx)}
-.pcbig{margin:0;font:800 64px/1 "Barlow Condensed",sans-serif}.pcbig span{font-size:22px;margin-left:4px;color:var(--ink)}
-.pchero img{width:150px;height:110px;object-fit:cover;object-position:top;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
-.pcchart{border-top:1px solid var(--line);padding-top:10px}
-.pchd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.pchd span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.pchd b{font:700 17px "Barlow Condensed",sans-serif;color:var(--acc-tx)}
-.pcbars{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:120px;align-items:end;padding-bottom:18px}
+.pcmeta{margin:-4px 0 0;font-size:13px;color:var(--dim)}
+.pcpills{display:flex;flex-wrap:wrap;gap:6px}
+.pcpill{display:inline-flex;align-items:center;height:26px;padding:0 10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;font-weight:700}
+.pcpill.r{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 10%,transparent)}.pcpill.dim{color:var(--dim);font-weight:600}
+.pcbigw{padding:4px 0 14px}
+.pclab{margin:0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-tx)}
+.pcbig{margin:2px 0 0;font:800 64px/1 "Barlow Condensed",sans-serif}.pcbig span{font-size:22px;margin-left:4px}
+.pchero img{width:170px;height:124px;object-fit:cover;object-position:top;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.pcs{border-top:1px solid var(--line);padding-top:14px;padding-bottom:14px;display:grid;gap:10px}
+.pcsh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:20px}
+.pcsh h4{margin:0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pcsh>span{font-size:12px;color:var(--dim);text-align:right}.pcsh>span b{font:700 17px "Barlow Condensed",sans-serif}
+.pcsh b.g,.pct b.g,.pct2 .g{color:var(--green)}.pcsh b.r,.pct b.r,.pct2 .r{color:var(--red)}.pcsh b.a{color:var(--amber)}
+.pcbars{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:130px;align-items:end;padding-bottom:18px}
 .pcline{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.4);z-index:2;pointer-events:none}
+.pcline em{position:absolute;right:0;top:-18px;font:700 11px "Barlow Condensed",sans-serif;font-style:normal;color:var(--dim);background:var(--panel);padding:0 4px;border-radius:4px}
 .pcb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
 .pcb i{display:flex;align-items:flex-end;justify-content:center;min-height:26px;box-sizing:border-box;border-radius:8px 8px 4px 4px;background:var(--raise2);border:1px solid var(--line);padding-bottom:6px}
-.pcb i.ok{background:linear-gradient(180deg,var(--green),color-mix(in srgb,var(--green) 70%,#000));border-color:var(--green);box-shadow:0 0 14px rgba(46,212,122,.35)}
+.pcb i.ok{background:linear-gradient(180deg,var(--green),color-mix(in srgb,var(--green) 70%,#000));border-color:var(--green)}
 .pcb i b{font:800 17px "Barlow Condensed",sans-serif}.pcb i.ok b{color:#04150b}
 .pcb small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--dim)}
-.pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pct{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;min-width:0}
-.pct b{font:800 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pct small{font-size:11px;color:var(--dim)}
-.pct b.r,.pch2h .r{color:var(--red)}.pct b.g,.pch2h .g{color:var(--green)}
-.pcsec{display:grid;gap:6px}.pcsec h4{margin:0;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.pch2h{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:4px}
-.pch2h>span,.pcseas>span{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 4px;display:grid;text-align:center;min-width:0}
-.pch2h>span:first-child{text-align:left;padding-left:8px}.pch2h>span:first-child small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pch2h b,.pcseas b{font:800 18px/1.1 "Barlow Condensed",sans-serif}.pch2h small,.pcseas small{font-size:10px;font-weight:700;color:var(--dim)}
-.pch2h>span.on,.pcseas>span.on{border-color:var(--acc-tx);background:rgba(var(--acc-rgb),.12)}
-.pcseas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.pcacts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-@media(max-width:520px){.pcinfo h1{font-size:28px}.pcbig{font-size:54px}.pchero img{width:110px;height:84px}.pcseas{grid-template-columns:repeat(4,minmax(0,1fr))}.pct b{font-size:18px}}
+.pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pct{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-width:0;align-content:start}
+.pct small{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.pct b{font:800 24px/1.15 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pct em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pct2{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.pct2 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pct2 th,.pct2 td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.pct2 tr:last-child>*{border-bottom:0}
+.pct2 thead th{font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.04em;background:rgba(255,255,255,.03)}
+.pct2 tbody th{text-align:left;font-size:13px;font-weight:700}.pct2 tbody th small{display:block;font-size:11px;font-weight:600;color:var(--dim)}
+.pct2 td{font:700 16px "Barlow Condensed",sans-serif}
+.pct2 .on{background:rgba(var(--acc-rgb),.12);color:var(--acc-tx)}.pct2 thead .on{color:var(--acc-tx)}
+.pcgl td,.pcgl th{text-align:center}.pcgl td:nth-child(-n+2),.pcgl th:nth-child(-n+2){text-align:left}
+.pcgl td:nth-child(4){font:600 13px var(--font,inherit)}
+.pc .qnums{gap:8px}
+.pc .qnums button{padding:9px 2px}
+.pcacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:14px;padding-bottom:16px}
+.pcacts .btn{min-height:42px;font-size:14px}
+.pcacts .btn[disabled]{opacity:.7}
+@media(max-width:520px){.pc>*{padding-left:12px;padding-right:12px}.pctabs{display:flex;overflow-x:auto;scrollbar-width:none}.pctabs button{flex:none;padding:0 12px}.pcinfo h1{font-size:28px}.pcbig{font-size:52px}.pchero img{width:110px;height:84px}.pcacts{grid-template-columns:1fr}
+  .pcpill{font-size:11px;padding:0 8px}
+  .pctiles{grid-template-columns:1fr;gap:6px}
+  .pct{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l v" "s v";align-items:center;column-gap:10px;padding:8px 12px}
+  .pct small{grid-area:l}.pct em{grid-area:s}.pct b{grid-area:v;font-size:22px;text-align:right}
+  .pct2 th,.pct2 td{padding:8px 2px}.pct2 td{font-size:14px}.pct2 tr>:last-child{padding-right:6px}.pct2 thead th{font-size:10px}
+  .pct2 tbody th{font-size:12px;padding-left:8px}.pct2 tbody th small{font-size:10px}}
 .sgbar{height:6px;border-radius:99px;background:var(--raise2);overflow:hidden}.sgbar i{display:block;height:100%;border-radius:99px}
 .ph.stack{flex-direction:column;align-items:stretch;gap:10px}
 .phrow{display:flex;align-items:center;gap:10px;min-height:36px}
@@ -1317,43 +1340,55 @@ function defRank(tid){
 }
 const PSTATS = [['pts','Points','PTS'],['reb','Rebounds','REB'],['ast','Assists','AST'],['3pm','3-Pointers','3PM'],['pra','Pts + Reb + Ast','PRA']];
 const fmtN = v => Number.isInteger(v) ? String(v) : f1(v);
+const oppAbbr = g => g.opp.replace('vs ','').replace('@','');
+// Every section of the card has the same header: title on the left, one summary on the right.
+const pcSec = (title, right, body, cls='') => `<section class="pcs ${cls}"><div class="pcsh"><h4>${title}</h4>${right?`<span>${right}</span>`:''}</div>${body}</section>`;
+// One stat table (season, last 5, each game vs the next opponent) so every column lines up.
+const PCOLS = [['MIN','min'],['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm'],['STL','stl'],['BLK','blk'],['TO','to']];
+function pcTable(rows, hl){
+  return `<div class="pct2"><table><thead><tr><th></th>${PCOLS.map(([lb])=>`<th class="${hl.includes(lb)?'on':''}">${lb}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r => `<tr><th>${r.lab}${r.sub?`<small class="${r.cls||''}">${r.sub}</small>`:''}</th>${PCOLS.map(([lb,k])=>`<td class="${hl.includes(lb)?'on':''}">${r.v(k)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+}
 function playerCard(id, pq){
   const d = D(id), stat = pq.stat, f = STATS[stat][1], ps = PSTATS.find(x=>x[0]===stat) || [stat, STATS[stat][0], SHORT[stat]];
-  const ng = nextGame(d.tid), oppT = ng && teamBy(ng.oppId);
+  const hl = stat === 'pra' ? ['PTS','REB','AST'] : [ps[2]];
+  const ng = nextGame(d.tid);
   // Recent games in the same setting as the next game (home or away), else just the last 6.
   const split = ng ? d.games.filter(g => ng.home ? g.opp.startsWith('vs') : g.opp.startsWith('@')) : d.games;
   const six = (split.length >= 3 ? split : d.games).slice(0, 6), where = split.length >= 3 && ng ? (ng.home ? 'home ' : 'away ') : '';
   const av6 = avg(six, f), line = pq.n ?? Math.round(av6*10)/10, hits = six.filter(g=>f(g)>=line).length;
   const max = Math.max(line, ...six.map(f), 1);
   const tabs = `<div class="pctabs" role="tablist">${PSTATS.map(([k,lb])=>!isPro() && !FREE_STATS.has(k) ? `<button class="lk" data-upgrade="props" data-id="${esc(id)}">${LOCK}${lb}</button>` : `<button role="tab" aria-selected="${k===stat}" class="${k===stat?'on':''}" data-pcs="${k}">${lb}</button>`).join('')}</div>`;
-  const nextTxt = ng ? `${ng.home?'vs':'@'} ${esc(ng.opp)} · ${esc(ng.state==='in'?'Live now':ngWhen(ng))}` : ng === undefined ? '<span class="dim">Loading next game…</span>' : 'No game scheduled';
+  const when = ng ? (ng.state==='in' ? 'Live now' : ngWhen(ng)) : '';
+  const pills = [ng ? `<span class="pcpill">${ng.home?'vs':'@'} ${esc(ng.opp)} · ${esc(when)}</span>` : ng === undefined ? '<span class="pcpill dim">Loading next game…</span>' : '<span class="pcpill dim">No game scheduled</span>',
+    d.status ? `<span class="pcpill r">${esc(d.status)}</span>` : ''].join('');
+  const hero = `<div class="pchero"><div class="pcinfo">
+      <h1>${esc(d.name)}</h1>
+      <p class="pcmeta">${esc([d.team || d.abbr, d.pos, d.jersey?'#'+d.jersey:''].filter(Boolean).join(' · '))}</p>
+      <div class="pcpills">${pills}</div>
+      <div class="pcbigw"><p class="pclab">${esc(ps[1])} · avg last ${six.length} ${where}games</p><p class="pcbig">${f1(av6)}<span>${esc(ps[2])}</span></p></div>
+    </div><img src="${esc(d.img)}" alt=""></div>`;
   const bars = [...six].reverse().map(g => { const v = f(g), ok = v >= line;
-    return `<div class="pcb"><i class="${ok?'ok':''}" style="height:${Math.max(v ? 4 : 2, v/max*100)}%"><b>${fmtN(v)}</b></i><small>${esc(g.opp.replace('vs ','').replace('@',''))}</small></div>`; }).join('');
+    return `<div class="pcb"><i class="${ok?'ok':''}" style="height:${Math.max(v ? 4 : 2, v/max*100)}%"><b>${fmtN(v)}</b></i><small>${esc(oppAbbr(g))}</small></div>`; }).join('');
+  const chart = pcSec(`Last ${six.length} ${where}games`, `<b class="${hits/six.length>=.6?'g':hits/six.length<.4?'r':'a'}">${fmtN(line)}+ in ${hits} of ${six.length}</b>`,
+    `<div class="pcbars"><span class="pcline" style="bottom:calc(18px + (100% - 18px) * ${(line/max).toFixed(4)})"><em>${fmtN(line)}</em></span>${bars}</div>`);
   const l5 = d.games.slice(0,5), dr = ng && defRank(ng.oppId);
   const defTile = dr ? (() => { const few = dr.rank <= dr.n/2, k = few ? dr.rank : dr.n + 1 - dr.rank, cls = k <= 10 ? (few ? 'r' : 'g') : '';
-      return `<div class="pct"><b class="${cls}">${k===1?'':ord(k)+'-'}${few?'fewest':'most'}</b><small>${esc(ng.opp)} points allowed (${f1(dr.opa)})</small></div>`; })()
-    : `<div class="pct"><b>${esc(d.abbr||'–')}</b><small>${esc(d.team||'')}</small></div>`;
-  const h2h = ng ? d.games.filter(g => g.opp.replace('vs ','').replace('@','') === ng.opp) : [];
-  const h2hHTML = ng ? `<div class="pcsec"><h4>Head to head · vs ${esc(ng.opp)} · this season</h4>${h2h.length ? h2h.map(g => `<div class="pch2h"><span><b>${esc(fmtD(g.date))}</b><small class="${g.res==='W'?'g':g.res==='L'?'r':''}">${esc(g.opp)} · ${esc(g.res)} ${esc(g.score)}</small></span>${[['MIN','min'],['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm']].map(([lb,k])=>`<span class="${(ps[2]===lb)?'on':''}"><b>${g[k]}</b><small>${lb}</small></span>`).join('')}</div>`).join('') : `<p class="empty">No games against ${esc(ng.opp)} yet this season.</p>`}</div>` : '';
-  const seas = [['MIN',g=>g.min],['PTS',g=>g.pts],['REB',g=>g.reb],['AST',g=>g.ast],['3PM',g=>g.tpm],['STL',g=>g.stl],['BLK',g=>g.blk],['TO',g=>g.to]];
-  const seasHTML = `<div class="pcsec"><h4>Season averages · ${d.games.length} games</h4><div class="pcseas">${seas.map(([lb,fn])=>`<span class="${ps[2]===lb?'on':''}"><b>${f1(avg(d.games,fn))}</b><small>${lb}</small></span>`).join('')}</div></div>`;
+      return `<div class="pct"><small>${esc(ng.opp)} defense</small><b class="${cls}">${k===1?'':ord(k)+'-'}${few?'fewest':'most'}</b><em>points allowed · ${f1(dr.opa)} a game</em></div>`; })()
+    : `<div class="pct"><small>Opponent defense</small><b>–</b><em>${ng===undefined?'loading':'no game scheduled'}</em></div>`;
+  const tiles = `<div class="pctiles">
+      <div class="pct"><small>Last 5 games</small><b>${f1(avg(l5,f))}</b><em>${esc(ps[2])} average</em></div>
+      <div class="pct"><small>Next game</small><b>${ng ? `${ng.home?'vs':'@'} ${esc(ng.opp)}` : '–'}</b><em>${ng ? esc(when) : 'none scheduled'}</em></div>
+      ${defTile}</div>`;
+  const avgRow = (lab, sub, gs) => ({lab, sub, v:k => gs.length ? f1(avg(gs, g=>g[k])) : '–'});
+  const h2h = ng ? d.games.filter(g => oppAbbr(g) === ng.opp) : [];
+  const rows = [avgRow('Season', `${d.games.length} games`, d.games), avgRow('Last 5', 'average', l5),
+    ...h2h.map(g => ({lab:`vs ${esc(ng.opp)}`, sub:`${esc(fmtD(g.date))} · ${esc(g.res)} ${esc(g.score)}`, cls:g.res==='W'?'g':g.res==='L'?'r':'', v:k => g[k]}))];
+  const table = pcSec('Stats', ng ? (h2h.length ? `${h2h.length} game${h2h.length>1?'s':''} vs ${esc(ng.opp)} this season` : `No games vs ${esc(ng.opp)} yet`) : '', pcTable(rows, hl));
   const steps = QSTEPS[stat] || [20,25,30,35,40];
-  const chips = `<div class="pcsec"><h4>How often this season · tap a number</h4><div class="qnums">${steps.map(n => `<button class="${n===pq.n?'on':''}" data-pcn="${n}"><b>${n}+</b><small>${d.games.filter(g=>f(g)>=n).length}/${d.games.length}</small></button>`).join('')}</div></div>`;
-  return `<div class="pc${d.col?' tm':''}"${d.col?` style="--tc:${d.col.tc};--ta:${d.col.ta}"`:''}>
-    ${tabs}
-    <div class="pchero"><div class="pcinfo">
-      <h1>${esc(d.name)}</h1>
-      <p class="pcnext">${nextTxt}</p>
-      <p class="pcmeta">${esc([d.abbr, d.pos, d.jersey?'#'+d.jersey:'', ng?.venue].filter(Boolean).join(' · '))}${d.status?` · <span class="r">${esc(d.status)}</span>`:''}</p>
-      <p class="pclab">${esc(ps[1])} · average, last ${six.length} ${where}games</p>
-      <p class="pcbig">${f1(av6)}<span>${esc(ps[2])}</span></p>
-    </div><img src="${esc(d.img)}" alt=""></div>
-    <div class="pcchart"><div class="pchd"><span>Last ${six.length} ${where}games</span><b>${fmtN(line)}+ in ${hits} of ${six.length}</b></div>
-      <div class="pcbars"><span class="pcline" style="bottom:calc(18px + (100% - 18px) * ${(line/max).toFixed(4)})"></span>${bars}</div></div>
-    <div class="pctiles"><div class="pct"><b>${f1(avg(l5,f))}</b><small>Average, last 5</small></div>
-      <div class="pct"><b>${ng ? `${ng.home?'vs':'@'} ${esc(ng.opp)}` : '–'}</b><small>${ng ? esc(ng.state==='in'?'Live now':ngWhen(ng)) : 'Next game'}</small></div>${defTile}</div>
-    ${h2hHTML}${seasHTML}${chips}
-  </div>`;
+  const chips = pcSec('How often this season', 'Tap a number', `<div class="qnums">${steps.map(n => `<button class="${n===pq.n?'on':''}" data-pcn="${n}"><b>${n}+</b><small>${d.games.filter(g=>f(g)>=n).length} of ${d.games.length}</small></button>`).join('')}</div>`);
+  return `<div class="pc${d.col?' tm':''}"${d.col?` style="--tc:${d.col.tc};--ta:${d.col.ta}"`:''}>${tabs}${hero}${chart}${pcSec('Matchup', '', tiles)}${table}${chips}`;
 }
 function searchHTML(){
   const b = browse, items = b.items, pq = b.pq;
@@ -1366,20 +1401,21 @@ function searchHTML(){
   if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
   if (!isPro() && !FREE_STATS.has(pq.stat)) pq.stat = 'pts';
   const f = STATS[pq.stat][1], lbl = STATS[pq.stat][0].toLowerCase();
-  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button>${(() => { const b = {stat:pq.stat, part:'', under:false, line: pq.n!=null ? pq.n - 0.5 : null}, have = slip.some(l => sameBet(l, id, b));
-    return `<button class="btn" data-pcadd="${esc(id)}"${have?' disabled':''}>${have ? '✓ On slip' : `+ Add ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ` : ''}${esc(lbl)} to slip`}</button>`; })()}</div>`;
   let list = '';
   if (pq.n != null) {
     const all = d.games, hit = all.filter(g => f(g) >= pq.n), pct = all.length ? Math.round(hit.length / all.length * 100) : 0;
     const cl = !all.length ? '' : pct >= 60 ? 'g' : pct < 40 ? 'r' : 'a';
     const base = {pts:'pts',reb:'reb',ast:'ast','3pm':'tpm'}[pq.stat], cols = [['PTS','pts'],['REB','reb'],['AST','ast'],['3PM','tpm'],['MIN','min']].filter(c=>c[1]!==base);
-    list = `<div class="sgcard"><div class="sgsum"><b class="${cl}">${hit.length} of ${all.length}</b><span>games this season with <b>${pq.n}+ ${esc(lbl)}</b> (${pct}%)</span></div>
-      <div class="sgbar" aria-hidden="true"><i class="bg-${cl||'g'}" style="width:${pct}%"></i></div>
-      ${hit.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Opp</th><th>${esc(SHORT[pq.stat])}</th><th>Result</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
-      ${hit.map(g => `<tr><td>${esc(fmtD(g.date))}</td><td>${esc(g.opp)}</td><td class="hit">${f(g)}</td><td>${esc(g.res)} ${esc(g.score)}</td>${cols.map(([,k])=>`<td>${g[k]}</td>`).join('')}</tr>`).join('')}
-      </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`}</div>`;
+    list = pcSec(`Every game with ${pq.n}+ ${esc(lbl)}`, `<b class="${cl}">${hit.length} of ${all.length} · ${pct}%</b>`,
+      `<div class="sgbar" aria-hidden="true"><i class="bg-${cl||'g'}" style="width:${pct}%"></i></div>
+      ${hit.length ? `<div class="pct2 pcgl"><table><thead><tr><th>Date</th><th>Opp</th><th class="on">${esc(SHORT[pq.stat])}</th><th>Result</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+      ${hit.map(g => `<tr><td>${esc(fmtD(g.date))}</td><td>${esc(g.opp)}</td><td class="on">${f(g)}</td><td class="${g.res==='W'?'g':g.res==='L'?'r':''}">${esc(g.res)} ${esc(g.score)}</td>${cols.map(([,k])=>`<td>${g[k]}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`}`);
   }
-  return playerCard(id, pq) + acts + list + others;
+  const bet = {stat:pq.stat, part:'', under:false, line: pq.n!=null ? pq.n - 0.5 : null}, have = slip.some(l => sameBet(l, id, bet));
+  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button>
+    <button class="btn" data-pcadd="${esc(id)}"${have?' disabled':''}>${have ? '✓ On slip' : `+ Add ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ` : ''}${esc(lbl)} to slip`}</button></div>`;
+  return playerCard(id, pq) + list + acts + `</div>` + others;
 }
 
 function chart(id){
