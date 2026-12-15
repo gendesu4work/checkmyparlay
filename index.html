@@ -203,6 +203,21 @@ small.lvs{display:block;color:var(--ink);font-weight:600;font-variant-numeric:ta
 .hocard{background:linear-gradient(135deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.04));border:1px solid rgba(var(--acc-rgb),.45);border-radius:14px;padding:12px;margin:12px 0 4px;display:grid;gap:10px}
 .hohd{display:flex;gap:10px;align-items:flex-start}.hohd>div{display:grid;gap:2px}.hohd b{font-size:15px}.hohd span{color:var(--dim);font-size:13px}.hohd q{color:var(--ink);font-weight:600}
 .hoic{font-size:22px;line-height:1}
+.hottl{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc-tx)}
+.hostep{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}.hostep>div{display:grid;gap:4px}
+.hostep>div>b{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hostep>div>span{color:var(--dim);font-size:13px;line-height:1.45}.hostep q{color:var(--ink);font-weight:600}.hostep .hoex{margin-top:4px}
+.honum{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--acc);color:var(--acc-ink)}
+.prob{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#ffd36b));color:var(--acc-ink)}.prob .lki{width:10px;height:10px}
+.srow .pinfo{grid-template-columns:38px minmax(0,1fr) auto}
+.sgo{font-style:normal;font-size:12px;font-weight:600;color:var(--acc-tx);white-space:nowrap;opacity:.85}
+.stip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;margin:14px 0 4px;padding:12px;border-radius:14px;border:1px dashed rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.07)}
+.stip:hover{background:rgba(var(--acc-rgb),.13)}.stip>span{display:grid;gap:3px}.stip b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}.stip small{color:var(--dim);font-size:13px;line-height:1.4}.stip q{color:var(--ink);font-weight:600}.stip>i{font-style:normal;font-size:22px;color:var(--acc-tx)}
+.slock{margin:12px 0 6px;border-radius:18px;border:1px solid rgba(var(--acc-rgb),.45);background:linear-gradient(180deg,rgba(var(--acc-rgb),.12),var(--panel));padding:14px;display:grid;gap:12px}
+.slhd{display:flex;gap:12px;align-items:center}.slhd img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:var(--raise)}.slhd>div{display:grid;gap:2px}.slhd small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc-tx)}.slhd b{font-size:17px;line-height:1.25}
+.slprev{filter:blur(4px);opacity:.55;pointer-events:none;user-select:none}.slprev p{margin:6px 0 0;text-align:center}
+.slbars{display:flex;align-items:flex-end;gap:8px;height:70px}.slbars i{flex:1;border-radius:6px 6px 2px 2px;background:var(--green)}.slbars i:nth-child(3){background:var(--red)}
+.slcta{display:grid;justify-items:center;gap:6px;text-align:center}.slcta>b{font-size:16px}.slcta>span{font-size:13px;color:var(--dim);max-width:380px;line-height:1.45}
+.slbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
 .hoex{display:flex;flex-wrap:wrap;gap:6px}
 .hoex button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px}.hoex button b{color:var(--acc-tx)}
 .hoex button:hover,.qnums button:hover,.qseg button:hover{background:var(--raise2)}
@@ -749,7 +764,7 @@ dialog#upgrade::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
     <div class="ph stack">
       <div class="phrow" id="crumbs"></div>
       <div class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="text" enterkeyhint="search" placeholder="Player name, or try: Tatum 20 points" autocomplete="off" aria-label="Search any player"><button class="clr" id="qclr" aria-label="Clear search">×</button></div>
+        <input id="q" type="text" enterkeyhint="search" placeholder="Search a player, e.g. Stephen Curry" autocomplete="off" aria-label="Search any player"><button class="clr" id="qclr" aria-label="Clear search">×</button></div>
     </div>
     <div class="pb">
       <div id="browse"></div>
@@ -1279,8 +1294,6 @@ $('#q').addEventListener('input', e => {
       const d = await getJSON(`${API}/search?limit=10&type=player&sport=basketball&league=nba&query=${encodeURIComponent(pq ? pq.name : q)}`);
       if (browse.q !== q) return;
       browse.items = (d.items||[]).filter(i=>i.league==='nba');
-      const top = browse.items[0]?.id;
-      if (top) { loadPlayer(top); drawBrowse(); await lpm[top]; if (browse.q !== q) return; }
     } catch (err) { browse.err = err.message; }
     drawBrowse();
   }, 300);
@@ -1312,10 +1325,15 @@ function runQ(name, n, stat){
   const q = $('#q'); q.value = `${name} ${n} ${qword(stat)}`;
   q.dispatchEvent(new Event('input')); $('#find').scrollTop = 0;
 }
-// Find home: shows the feature with examples, so it doesn't depend on the search box placeholder.
+// Find home: a two-step guide to the search box, so a first-time visitor knows what to type.
+const NEX = ['Stephen Curry','Nikola Jokic','Luka Doncic','Jayson Tatum'];
 function howOftenCard(){
-  return `<div class="hocard"><div class="hohd"><span class="hoic" aria-hidden="true">🔥</span><div><b>How often does a player hit it?</b><span>Type a name and a number, like <q>Tatum 20 points</q>. You'll see every game they reached it this season.</span></div></div>
-    <div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div>`;
+  const pro = isPro();
+  return `<div class="hocard"><p class="hottl">How to use the search</p>
+    <div class="hostep"><span class="honum">1</span><div><b>Find a player</b><span>Type a name, then tap the player to open their research: recent games, hit rates and quarters.</span>
+      <div class="hoex">${NEX.map(nm=>`<button data-qname="${esc(nm)}">${esc(nm)}</button>`).join('')}</div></div></div>
+    <div class="hostep"><span class="honum">2</span><div><b>How often do they hit it? ${pro?'':`<em class="prob">${LOCK}PRO</em>`}</b><span>Add a number and a stat, like <q>Tatum 20 points</q>, to see every game this season they reached it. Works with points, rebounds, assists and threes.</span>
+      <div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div></div></div>`;
 }
 // Next game for a team: first unfinished game on its ESPN schedule, fetched once per team.
 const nextEv = {};
@@ -1390,14 +1408,41 @@ function playerCard(id, pq){
   const chips = pcSec('How often this season', 'Tap a number', `<div class="qnums">${steps.map(n => `<button class="${n===pq.n?'on':''}" data-pcn="${n}"><b>${n}+</b><small>${d.games.filter(g=>f(g)>=n).length} of ${d.games.length}</small></button>`).join('')}</div>`);
   return `<div class="pc${d.col?' tm':''}"${d.col?` style="--tc:${d.col.tc};--ta:${d.col.ta}"`:''}>${tabs}${hero}${chart}${pcSec('Matchup', '', tiles)}${table}${chips}`;
 }
+// One search result: tap the player to open Player research, + adds them to the slip.
+function searchRow(i){
+  const tm = i.teamRelationships?.find(r=>r.type==='team')?.core, t = tm && teamBy(tm.id);
+  people[i.id] = {...(people[i.id]||{}), name:i.displayName, img:headshot(i.id), ...(t?{abbr:t.abbr}:{})};
+  return `<div class="prow srow" data-id="${esc(i.id)}"><button class="pinfo" data-view="${esc(i.id)}" title="Open ${esc(i.displayName)}'s research">
+      <img class="av" src="${esc(headshot(i.id))}" alt="" loading="lazy"${avStyle(t?.abbr)}>
+      <span><b>${esc(i.displayName)}</b><small>${esc(tm?.displayName || 'NBA')}</small></span><em class="sgo">Research ›</em></button>
+    <button class="add" data-add="${esc(i.id)}" aria-label="Add ${esc(i.displayName)} to slip">+</button></div>`;
+}
+// Name only: a tip under the results that shows the stat search (Pro) for the top player.
+function statTip(i){
+  const ln = lastName(i.displayName), [n,k] = [[20,'pts'],[8,'reb'],[6,'ast'],[3,'3pm']][[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
+  return `<button class="stip" data-qex="${esc(i.displayName)}" data-n="${n}" data-qs="${k}"><span class="hoic" aria-hidden="true">🔥</span>
+    <span><b>How often does ${esc(ln)} hit it? ${isPro()?'':`<em class="prob">${LOCK}PRO</em>`}</b><small>Add a number to your search, like <q>${esc(ln)} ${n} ${esc(qword(k))}</q>, to see every game this season ${esc(ln)} reached it.</small></span><i aria-hidden="true">›</i></button>`;
+}
+// Name + number for a free user: a locked preview of the stat search.
+function lockedStat(i, pq){
+  const ln = lastName(i.displayName), lbl = qword(pq.stat), hs = [62,88,45,96,71,54];
+  return `<div class="slock"><div class="slhd"><img src="${esc(headshot(i.id))}" alt=""><div><small>Stat search</small><b>How often does ${esc(ln)} get ${esc(pq.n)}+ ${esc(lbl)}?</b></div></div>
+    <div class="slprev" aria-hidden="true"><div class="slbars">${hs.map(h=>`<i style="height:${h}%"></i>`).join('')}</div><p><b>11 of 18 games · 61%</b></p></div>
+    <div class="slcta">${LOCK.replace('lki','lkbig')}<b>Stat search is a Pro feature</b><span>See every game this season ${esc(ln)} got ${esc(pq.n)}+ ${esc(lbl)}, the hit rate, last 6 games and the next matchup.</span>
+      <div class="slbtns"><button class="btn pri" data-upgrade="statsearch" data-id="${esc(i.id)}">Unlock Pro · ₱249</button><button class="btn" data-view="${esc(i.id)}">Open ${esc(ln)}'s research</button></div></div></div>`;
+}
 function searchHTML(){
   const b = browse, items = b.items, pq = b.pq;
   if (b.err) return `<div class="empty r">Search failed (${esc(b.err)}).</div>`;
-  if (!items) return `<div class="skel" style="height:320px"></div>`;
-  if (!items.length) return `<div class="sec">Players matching “${esc(pq.name)}”</div><div class="empty">No NBA players match that name.</div>`;
-  const rows = items.map(i => playerRow(i.id, {name:i.displayName, img:headshot(i.id)}));
+  if (!items) return `<div class="sec">Searching…</div>${'<div class="skel" style="height:50px"></div>'.repeat(3)}`;
+  if (!items.length) return `<div class="sec">Players matching “${esc(pq.name)}”</div><div class="empty">No NBA players match that name. Check the spelling, or try just the last name.</div>`;
+  const plist = (title, its) => its.length ? `<div class="sec">${title} <span>${its.length} found</span></div>${its.map(searchRow).join('')}` : '';
+  // Name only: just the players. Tapping one opens Player research.
+  if (pq.n == null) return plist('Players', items) + `<p class="rhint">Tap a player to open their research. Tap + to add them to your slip.</p>` + statTip(items[0]);
   const id = items[0].id, c = cache[id] || {}, d = D(id);
-  const others = rows.length > 1 ? `<div class="sec">Other players matching “${esc(pq.name)}”</div>${rows.slice(1).join('')}` : '';
+  if (!proFor(id)) return lockedStat(items[0], pq) + plist('Players matching “'+esc(pq.name)+'”', items);
+  if (!cache[id]) { loadPlayer(id); lpm[id]?.finally(() => { if (browse === b) drawBrowse(); }); }
+  const others = plist('Other players matching “'+esc(pq.name)+'”', items.slice(1));
   if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
   if (!isPro() && !FREE_STATS.has(pq.stat)) pq.stat = 'pts';
   const f = STATS[pq.stat][1], lbl = STATS[pq.stat][0].toLowerCase();
@@ -1689,11 +1734,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset, id = ds.id;
   if (ds.qex) return runQ(ds.qex, +ds.n, ds.qs);
+  if (ds.qname) { const q = $('#q'); q.value = ds.qname; q.dispatchEvent(new Event('input')); $('#find').scrollTop = 0; return; }
   if (ds.pcadd) { const pq = browse.pq; if (!pq || !canAddLeg(ds.pcadd)) return;
     const l = newLeg(ds.pcadd, {stat:pq.stat, line: pq.n!=null ? pq.n - 0.5 : null}); slip.push(l); loadPlayer(ds.pcadd);
     toast(`Added ${lastName(D(ds.pcadd)?.name)} ${betName(l)}`); persist(); drawSlip(); markAdds(); drawResearch(); return drawBrowse(); }
   if (ds.pcs || ds.pcn) { const pq = browse.pq; if (!pq) return;
-    if (ds.pcs) { pq.stat = ds.pcs; pq.n = null; } else pq.n = +ds.pcn === pq.n ? null : +ds.pcn;
+    if (ds.pcs) { pq.stat = ds.pcs; pq.n = (QSTEPS[ds.pcs] || [20,25,30,35,40])[2]; } else pq.n = +ds.pcn; // a stat search always keeps a number
     const d = D(browse.items?.[0]?.id); $('#q').value = `${d?.name || pq.name}${pq.n!=null ? ` ${pq.n} ${qword(pq.stat)}` : ''}`;
     return drawBrowse(); }
   if (ds.statq) { const s = S(ds.statq); s.stat = ds.stat; s.part = ''; s.under = false; if (ds.n) s.lines[ds.stat] = +ds.n - 0.5; persist(); return view(ds.statq); }
@@ -2024,6 +2070,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* Upgrade sheet. */
 const PRO_FEATS = [
+  ['statsearch','Stat search','Type a player and a number, like "Tatum 20 points", to see every game this season they hit it.'],
   ['quarters','Quarter and half stats','Every player by Q1, Q2, Q3, Q4, 1H and 2H, with hit rates for quarter props.'],
   ['value','Value check vs your book','Compares the stats with the book\'s odds, shows the fair price and whether the parlay is worth it.'],
   ['picks','Today\'s picks','Every ranked pick from today\'s games and the best 3-leg parlay of the day.'],
@@ -2036,8 +2083,8 @@ const PRO_FEATS = [
 let upCtx = {why:'', id:null};
 function openUpgrade(why, id){
   upCtx = {why, id: id || (why==='look' ? null : sel)};
-  const d = $('#upgrade'), lookId = upCtx.id, lookName = lookId && (D(lookId)?.name || slip.find(l=>l.id===lookId)?.name || '');
-  const canLook = !isPro() && lookId && !freeLook() && ['quarters','props','ranges'].includes(why);
+  const d = $('#upgrade'), lookId = upCtx.id, lookName = lookId && (D(lookId)?.name || slip.find(l=>l.id===lookId)?.name || people[lookId]?.name || '');
+  const canLook = !isPro() && lookId && !freeLook() && ['quarters','props','ranges','statsearch'].includes(why);
   const pro = isPro();
   $('#upbody').innerHTML = `<div class="uphero"><button class="iconbtn" data-closeup aria-label="Close">×</button>
       <img src="logo-mark.png" alt="" width="64" height="64"><span class="uptag">Launch price</span>
@@ -2057,7 +2104,7 @@ function openUpgrade(why, id){
 function proChanged(){
   if (!isPro() && !FREE_THEMES.has(PCTheme.load().theme || PCTheme.DEFAULT_THEME)) PCTheme.set({theme: PCTheme.DEFAULT_THEME});
   if (!isPro() && news.filt === 'you') news.filt = 'all';
-  drawPro(); persist(); drawResearch(); drawSlip(); drawNews(); drawPicks();
+  drawPro(); persist(); drawResearch(); drawSlip(); drawNews(); drawPicks(); drawBrowse();
   if ($('#settings').open) drawSettings();
 }
 function account(){ try { return JSON.parse(localStorage.getItem('cmp-account')); } catch { return null; } }
