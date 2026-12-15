@@ -107,7 +107,7 @@ header{height:calc(var(--hdr) + var(--sat));display:flex;align-items:center;gap:
 .btn.pri{background:var(--acc);border-color:var(--acc-tx);color:var(--acc-ink)}
 .btn.sm{min-height:30px;padding:0 10px;font-size:12px}
 
-.app{display:grid;grid-template-columns:340px minmax(0,1fr) 390px;height:calc(100dvh - var(--hdr) - var(--sat) - var(--nav));padding:0 var(--sar) 0 var(--sal)}
+.app{display:grid;grid-template-columns:minmax(420px,.9fr) minmax(0,1.1fr);height:calc(100dvh - var(--hdr) - var(--sat) - var(--nav));padding:0 var(--sar) 0 var(--sal)}
 .panel{overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 .panel:last-child{border-right:0}
 .ph{position:sticky;top:0;z-index:3;background:var(--glass);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
@@ -274,6 +274,7 @@ small.lvs{display:block;color:var(--ink);font-weight:600;font-variant-numeric:ta
 .rhint{font-size:12px;color:var(--dim);margin:2px 2px 8px}
 .ph .slipbtn .n{background:var(--acc-ink);color:var(--acc);border-radius:99px;padding:0 6px;font-size:11px}
 @media(min-width:1100px){.m-only{display:none!important}}
+@media(max-width:1099px){.d-only{display:none!important}}
 .panel{scroll-behavior:auto}
 @media(prefers-reduced-motion:no-preference){.panel{animation:fade .18s ease-out}@keyframes fade{from{opacity:.4}}}
 
@@ -541,7 +542,14 @@ nav.tabs .dot{top:9px;left:calc(50% + 8px)}
 @media(min-width:1100px){
   #live{display:block;position:fixed;top:calc(var(--hdr) + var(--sat));right:0;bottom:0;width:480px;z-index:15;border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
   body.liveopen #live{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  /* Bet slip: hidden behind the header button on desktop, slides in like Live / Picks / News. */
+  #slip{position:fixed;top:calc(var(--hdr) + var(--sat));right:0;bottom:0;width:440px;z-index:15;background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.35);transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+  body.slipopen #slip{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 }
+.slipbtnh .sbadge{background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px}
+.slipbtnh .sbadge[hidden]{display:none}
+.slipbtnh.bump{animation:sbump .45s ease}
+@keyframes sbump{30%{transform:scale(1.12)}}
 .lgames{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none}
 .lg{flex:none;display:grid;gap:2px;min-width:112px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12px;text-align:left}
 .lg.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
@@ -710,7 +718,7 @@ dialog#upgrade::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 <header>
   <button id="home" style="display:flex;align-items:center;gap:12px" aria-label="Check My Parlay home"><img class="logoimg" src="logo-mark.png" alt="" width="36" height="36">
   <div class="brand">Check My <span>Parlay</span></div></button>
-  <div class="hmeta"><span class="upd" id="upd"></span><button class="btn newsbtn livebtn" data-live title="Live games" aria-expanded="false" aria-controls="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg><span>Live</span><i class="dot livedot" hidden></i></button><button class="btn newsbtn picksbtn" data-picks title="Today's picks" aria-expanded="false" aria-controls="picks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.1-1.9-5.5-3.6-7.3-.3 1.9-1.2 3.2-2.4 3.9.3-3.6-1.4-7-4.5-9-.2 3-1.6 5-3.2 6.8C3.900 11.4 5 13.4 5 15.4 5 19.1 7.6 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3.1 0-1.6 1.2-2.7 2.1-3.7.4 1 1.1 1.6 1.9 1.9.6-.9.9-1.9.8-3.1 1.5 1 2.2 2.6 2.2 4.4 0 2.2-1.6 3.6-4 3.6z"/></svg><span>Picks</span></button><button class="btn newsbtn" data-news title="NBA news" aria-expanded="false" aria-controls="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2-2V9"/><path d="M4 5v12a3 3 0 0 0 3 3h12"/><path d="M8 9h7M8 13h7M8 17h4"/></svg><span>NBA News</span><i class="dot" hidden></i></button><button class="btn probtn" data-upgrade="header" id="probtn"></button><button class="btn" id="refresh" title="Reload all stats">↻ <span class="rtxt">Refresh</span></button><button class="hbtn" data-settings aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+  <div class="hmeta"><span class="upd" id="upd"></span><button class="btn newsbtn livebtn" data-live title="Live games" aria-expanded="false" aria-controls="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg><span>Live</span><i class="dot livedot" hidden></i></button><button class="btn newsbtn picksbtn" data-picks title="Today's picks" aria-expanded="false" aria-controls="picks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.1-1.9-5.5-3.6-7.3-.3 1.9-1.2 3.2-2.4 3.9.3-3.6-1.4-7-4.5-9-.2 3-1.6 5-3.2 6.8C3.900 11.4 5 13.4 5 15.4 5 19.1 7.6 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3.1 0-1.6 1.2-2.7 2.1-3.7.4 1 1.1 1.6 1.9 1.9.6-.9.9-1.9.8-3.1 1.5 1 2.2 2.6 2.2 4.4 0 2.2-1.6 3.6-4 3.6z"/></svg><span>Picks</span></button><button class="btn newsbtn" data-news title="NBA news" aria-expanded="false" aria-controls="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2-2V9"/><path d="M4 5v12a3 3 0 0 0 3 3h12"/><path d="M8 9h7M8 13h7M8 17h4"/></svg><span>NBA News</span><i class="dot" hidden></i></button><button class="btn newsbtn slipbtnh" data-slipbtn title="Bet slip" aria-expanded="false" aria-controls="slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Bet slip</span><b class="sbadge" hidden></b></button><button class="btn probtn" data-upgrade="header" id="probtn"></button><button class="btn" id="refresh" title="Reload all stats">↻ <span class="rtxt">Refresh</span></button><button class="hbtn" data-settings aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </header>
 
 <div class="app">
@@ -1002,7 +1010,7 @@ const sameBet = (l, id, b) => l.id===id && l.stat===b.stat && (l.part||'')===(b.
 function addLeg(id){
   if (inSlip(id)) { const n = slip.filter(l=>l.id===id).length; slip = slip.filter(l=>l.id!==id); toast(n > 1 ? `Removed ${n} bets` : 'Removed from slip'); }
   else { if (!isPro() && slip.length >= FREE_LEGS) return openUpgrade('legs', id); slip.push(newLeg(id, researchBet(id))); loadPlayer(id); toast('Added to slip'); }
-  persist(); drawSlip(); markAdds(); drawResearch();
+  persist(); drawSlip(); markAdds(); drawResearch(); if (browse.mode === 'search') drawBrowse();
 }
 /* Settings: mode, theme and "Make this an app". */
 const MODES = [['dark','Dark','<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'],['light','Light','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['auto','Auto','<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>']];
@@ -1357,8 +1365,9 @@ function searchHTML(){
   const others = rows.length > 1 ? `<div class="sec">Other players matching “${esc(pq.name)}”</div>${rows.slice(1).join('')}` : '';
   if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
   if (!isPro() && !FREE_STATS.has(pq.stat)) pq.stat = 'pts';
-  const f = STATS[pq.stat][1], lbl = STATS[pq.stat][0].toLowerCase(), on = inSlip(id);
-  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button><button class="btn" data-add="${esc(id)}">${on?'✓ On slip':'+ Add to slip'}</button></div>`;
+  const f = STATS[pq.stat][1], lbl = STATS[pq.stat][0].toLowerCase();
+  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button>${(() => { const b = {stat:pq.stat, part:'', under:false, line: pq.n!=null ? pq.n - 0.5 : null}, have = slip.some(l => sameBet(l, id, b));
+    return `<button class="btn" data-pcadd="${esc(id)}"${have?' disabled':''}>${have ? '✓ On slip' : `+ Add ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ` : ''}${esc(lbl)} to slip`}</button>`; })()}</div>`;
   let list = '';
   if (pq.n != null) {
     const all = d.games, hit = all.filter(g => f(g) >= pq.n), pct = all.length ? Math.round(hit.length / all.length * 100) : 0;
@@ -1558,8 +1567,9 @@ function payout(prob){
 }
 const legProb = () => { const legs = slip.filter(l=>l.on && !legLocked(l) && D(l.id)?.games.length); return {legs, p: legs.length ? legs.map(legP).reduce((a,b)=>a*b,1) : null}; };
 function drawSlip(){
+  slipBadge();
   const el = $('#slip');
-  const head = `<div class="ph"><h2>Bet slip</h2>${slip.length?`<span class="count" title="Bets">${slip.length}</span>`:''}<div class="right">${slip.length?'<button class="btn sm" data-clear>Clear</button>':''}</div></div>`;
+  const head = `<div class="ph"><h2>Bet slip</h2>${slip.length?`<span class="count" title="Bets">${slip.length}</span>`:''}<div class="right">${slip.length?'<button class="btn sm" data-clear>Clear</button>':''}<button class="iconbtn d-only" data-slipbtn aria-label="Close bet slip" title="Close (Esc)">×</button></div></div>`;
   if (!slip.length) { el.innerHTML = head + `<div class="pb"><div class="welcome" style="margin:6vh auto"><p>Your slip is empty.<br>Add players from Find players with the + button.</p><button class="btn pri" data-tab="find">Find players</button></div></div>`; markAdds(); return; }
   const players = [...new Set(slip.map(l=>l.id))];
   const legs = players.map(id => {
@@ -1643,11 +1653,16 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset, id = ds.id;
   if (ds.qex) return runQ(ds.qex, +ds.n, ds.qs);
+  if (ds.pcadd) { const pq = browse.pq; if (!pq || !canAddLeg(ds.pcadd)) return;
+    const l = newLeg(ds.pcadd, {stat:pq.stat, line: pq.n!=null ? pq.n - 0.5 : null}); slip.push(l); loadPlayer(ds.pcadd);
+    toast(`Added ${lastName(D(ds.pcadd)?.name)} ${betName(l)}`); persist(); drawSlip(); markAdds(); drawResearch(); return drawBrowse(); }
   if (ds.pcs || ds.pcn) { const pq = browse.pq; if (!pq) return;
     if (ds.pcs) { pq.stat = ds.pcs; pq.n = null; } else pq.n = +ds.pcn === pq.n ? null : +ds.pcn;
     const d = D(browse.items?.[0]?.id); $('#q').value = `${d?.name || pq.name}${pq.n!=null ? ` ${pq.n} ${qword(pq.stat)}` : ''}`;
     return drawBrowse(); }
   if (ds.statq) { const s = S(ds.statq); s.stat = ds.stat; s.part = ''; s.under = false; if (ds.n) s.lines[ds.stat] = +ds.n - 0.5; persist(); return view(ds.statq); }
+  if ('slipbtn' in ds) return openSlip();
+  if (ds.tab && matchMedia('(min-width:1100px)').matches) { if (ds.tab === 'slip') return openSlip(true); if (b.closest('#slip')) openSlip(false); }
   if (ds.tab) {
     // Tapping Find while already on it goes back up to games & teams.
     if (ds.tab === 'find' && route.v !== 'research' && route.v !== 'slip' && b.closest('nav.tabs')) { if (browse.mode==='search') return clearSearch(); if (route.t) return go({t:''}); }
@@ -1937,6 +1952,7 @@ function openNews(on){
     on ??= !document.body.classList.contains('newsopen');
     if (on && document.body.classList.contains('picksopen')) openPicks(false);
     if (on && document.body.classList.contains('liveopen')) openLive(false);
+    if (on) document.body.classList.remove('slipopen'), $('.slipbtnh')?.setAttribute('aria-expanded', false);
     document.body.classList.toggle('newsopen', on);
     $('.newsbtn[data-news]').setAttribute('aria-expanded', on);
     if (on) { if (!news.items.length || Date.now()-news.at > 120000) loadNews(); drawNews(); markNewsSeen(); }
@@ -2170,6 +2186,7 @@ function openPicks(on){
     on ??= !document.body.classList.contains('picksopen');
     if (on && document.body.classList.contains('newsopen')) openNews(false);
     if (on && document.body.classList.contains('liveopen')) openLive(false);
+    if (on) document.body.classList.remove('slipopen'), $('.slipbtnh')?.setAttribute('aria-expanded', false);
     document.body.classList.toggle('picksopen', on);
     $('.picksbtn').setAttribute('aria-expanded', on);
     if (on) { drawPicks(); scanPicks(); }
@@ -2268,12 +2285,27 @@ function drawLive(){
   el.innerHTML = head + board + watch + tabs + body;
   el.scrollTop = y;
 }
+let slipN = null;
+function slipBadge(){
+  const n = slip.length, b = $('.slipbtnh'); if (!b) return;
+  const bd = b.querySelector('.sbadge'); bd.hidden = !n; bd.textContent = n;
+  if (slipN !== null && n > slipN) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  slipN = n;
+}
+function openSlip(on){
+  on ??= !document.body.classList.contains('slipopen');
+  if (on) { if (document.body.classList.contains('picksopen')) openPicks(false); if (document.body.classList.contains('newsopen')) openNews(false); if (document.body.classList.contains('liveopen')) openLive(false); }
+  document.body.classList.toggle('slipopen', on);
+  $('.slipbtnh').setAttribute('aria-expanded', on);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('slipopen') && !document.querySelector('dialog[open]')) openSlip(false); });
 function openLive(on){
   const desk = matchMedia('(min-width:1100px)').matches;
   if (desk) {
     on ??= !document.body.classList.contains('liveopen');
     if (on && document.body.classList.contains('picksopen')) openPicks(false);
     if (on && document.body.classList.contains('newsopen')) openNews(false);
+    if (on) document.body.classList.remove('slipopen'), $('.slipbtnh')?.setAttribute('aria-expanded', false);
     document.body.classList.toggle('liveopen', on);
     $('.livebtn').setAttribute('aria-expanded', on);
     if (on) drawLive();
