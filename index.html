@@ -39,11 +39,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Check My Parlay">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>/* /stats: the NBA player stats page (no bet slip, picks, odds or Pro upsells). Same app, stats-only switch. */
+if(/^\/stats(\/|$)/.test(location.pathname))document.documentElement.classList.add('statsmode');</script>
 <script>/* Opening animation: plays every time the site or app is opened, unless turned off in Settings (pc-intro-off).
    Including refreshes; skipped only for the automatic reload that picks up a new version.
    "Play it now" in Settings sets pc-intro-now for one reload. */
 try{var ss=sessionStorage,now=ss.getItem('cmp-intro-now'),upd=+ss.getItem('cmp-upd')||0;ss.removeItem('cmp-intro-now');
-if(now||(!localStorage.getItem('cmp-intro-off')&&!(Date.now()-upd<15000)))document.documentElement.classList.add('intro')}catch(e){}</script>
+if(!/^\/stats(\/|$)/.test(location.pathname)&&(now||(!localStorage.getItem('cmp-intro-off')&&!(Date.now()-upd<15000))))document.documentElement.classList.add('intro')}catch(e){}</script>
 <script>
 /* Theme engine: mode (dark / light / auto) + colour theme. Runs before the page draws so there is no flash. */
 (function(){
@@ -745,6 +747,13 @@ dialog#upgrade::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .spark .sl{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--ink) 55%,transparent)}
 .pbtns{display:flex;gap:8px;margin-top:10px}
 .pinj{color:var(--red);font-size:12px;margin-top:3px}
+/* /stats page: stats only. Hides the bet slip, picks, add-to-slip buttons, over/under, settings and every Pro lock or upsell. */
+html.statsmode nav.tabs [data-tab=slip],html.statsmode nav.tabs [data-tab=picks],html.statsmode nav.tabs [data-settings],
+html.statsmode .picksbtn,html.statsmode .slipbtnh,html.statsmode #probtn,html.statsmode .hbtn[data-settings],
+html.statsmode .add[data-add],html.statsmode .hbtns,html.statsmode .slipbtn,html.statsmode [data-pcadd],html.statsmode .morebet,
+html.statsmode .pbtns,html.statsmode .lk,html.statsmode #sec-qt,html.statsmode .snav [data-jump=qt],html.statsmode .ptag,
+html.statsmode .lookbar,html.statsmode [data-lpf=mine],html.statsmode .prob,html.statsmode .kpis>div:has(.ou),html.statsmode #slip,html.statsmode #picks{display:none!important}
+@media(max-width:1099px){html.statsmode nav.tabs{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body data-view="find">
@@ -870,6 +879,8 @@ const S = id => st[id] ||= {stat:'pts', lines:{}, under:false, range:10, part:''
    One free Pro look a day unlocks everything for one player until midnight.
    Pro comes from the signed-in account (Supabase profiles.pro, see auth.js), cached on this device as cmp-pro. */
 const FREE_STATS = new Set(['pts','reb','ast','3pm']), FREE_RANGES = new Set([5,10]), FREE_LEGS = 2, FREE_THEMES = new Set(['sunset']);
+const STATS_MODE = document.documentElement.classList.contains('statsmode');
+if (STATS_MODE) { document.title = 'NBA Player Stats'; const b = document.querySelector('header .brand'); if (b) b.innerHTML = 'NBA Player <span>Stats</span>'; document.getElementById('home')?.setAttribute('aria-label', 'NBA Player Stats home'); }
 const isPro = () => { try { return localStorage.getItem('cmp-pro') === '1'; } catch { return false; } };
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 const freeLook = () => { const f = load('cmp-look', {}); return f.day === todayKey() ? f.id : null; };
@@ -1123,7 +1134,7 @@ let route = {t:'', p:'', v:''};
 const hashOf = r => { const h = new URLSearchParams(); for (const k of ['t','p','v']) if (r[k]) h.set(k, r[k]); const s = h.toString(); return s ? '#'+s : location.pathname + location.search; };
 function go(patch, replace){
   const r = {...route, ...patch};
-  history[replace?'replaceState':'pushState'](null, '', hashOf(r));
+  const h = hashOf(r); history[replace?'replaceState':'pushState'](null, '', h[0]==='#' ? location.pathname + location.search + h : h); // full path: /stats has a <base href="/">
   apply(r);
 }
 function apply(r){
@@ -1248,7 +1259,7 @@ function drawBrowse(){
     el.innerHTML = searchHTML();
   } else if (browse.mode === 'roster') {
     const tabs = browse.ids.length > 1 ? `<div class="tteams" role="tablist">${browse.ids.map(tid => { const t = teamBy(tid) || {}; return `<button role="tab" aria-selected="${tid===browse.active}" class="${tid===browse.active?'on':''}" data-rtab="${esc(tid)}"><img src="${esc(t.logo)}" alt="">${esc(t.abbr)}${recOf(tid)?` <span class="rec">${esc(recOf(tid))}</span>`:''}</button>`; }).join('')}</div>` : '';
-    el.innerHTML = tabs + (browse.err ? `<div class="empty r">Could not load roster (${esc(browse.err)}).</div><button class="btn" data-reroster>Try again</button>` : rosterHTML()) + `<p class="rhint">Tap a player to see their game log. Tap + to add them to your slip.</p>`;
+    el.innerHTML = tabs + (browse.err ? `<div class="empty r">Could not load roster (${esc(browse.err)}).</div><button class="btn" data-reroster>Try again</button>` : rosterHTML()) + `${STATS_MODE ? '<p class="rhint">Tap a player to see their game log.</p>' : `<p class="rhint">Tap a player to see their game log. Tap + to add them to your slip.</p>`}`;
   } else {
     const gHTML = games.length ? games.map(g => {
       const c = g.competitions?.[0]?.competitors || [];
@@ -1330,7 +1341,7 @@ const NEX = ['Stephen Curry','Nikola Jokic','Luka Doncic','Jayson Tatum'];
 function howOftenCard(){
   const pro = isPro();
   return `<div class="hocard"><p class="hottl">How to use the search</p>
-    <div class="hostep"><span class="honum">1</span><div><b>Find a player</b><span>Type a name, then tap the player to open their research: recent games, hit rates and quarters.</span>
+    <div class="hostep"><span class="honum">1</span><div><b>Find a player</b><span>Type a name, then tap the player to open their research: recent games, hit rates${STATS_MODE?'':' and quarters'}.</span>
       <div class="hoex">${NEX.map(nm=>`<button data-qname="${esc(nm)}">${esc(nm)}</button>`).join('')}</div></div></div>
     <div class="hostep"><span class="honum">2</span><div><b>How often do they hit it? ${pro?'':`<em class="prob">${LOCK}PRO</em>`}</b><span>Add a number and a stat, like <q>Tatum 20 points</q>, to see every game this season they reached it. Works with points, rebounds, assists and threes.</span>
       <div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div></div></div>`;
@@ -1438,9 +1449,9 @@ function searchHTML(){
   if (!items.length) return `<div class="sec">Players matching “${esc(pq.name)}”</div><div class="empty">No NBA players match that name. Check the spelling, or try just the last name.</div>`;
   const plist = (title, its) => its.length ? `<div class="sec">${title} <span>${its.length} found</span></div>${its.map(searchRow).join('')}` : '';
   // Name only: just the players. Tapping one opens Player research.
-  if (pq.n == null) return plist('Players', items) + `<p class="rhint">Tap a player to open their research. Tap + to add them to your slip.</p>` + statTip(items[0]);
+  if (pq.n == null) return plist('Players', items) + `<p class="rhint">${STATS_MODE ? 'Tap a player to open their stats.' : 'Tap a player to open their research. Tap + to add them to your slip.'}</p>` + statTip(items[0]);
   const id = items[0].id, c = cache[id] || {}, d = D(id);
-  if (!proFor(id)) return lockedStat(items[0], pq) + plist('Players matching “'+esc(pq.name)+'”', items);
+  if (!STATS_MODE && !proFor(id)) return lockedStat(items[0], pq) + plist('Players matching “'+esc(pq.name)+'”', items);
   if (!cache[id]) { loadPlayer(id); lpm[id]?.finally(() => { if (browse === b) drawBrowse(); }); }
   const others = plist('Other players matching “'+esc(pq.name)+'”', items.slice(1));
   if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
@@ -1458,7 +1469,7 @@ function searchHTML(){
       </tbody></table></div>` : `<p class="empty">No games this season with ${pq.n}+ ${esc(lbl)} yet.</p>`}`);
   }
   const bet = {stat:pq.stat, part:'', under:false, line: pq.n!=null ? pq.n - 0.5 : null}, have = slip.some(l => sameBet(l, id, bet));
-  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)} →</button>
+  const acts = `<div class="pcacts"><button class="btn pri" data-statq="${esc(id)}" data-stat="${esc(pq.stat)}" data-n="${pq.n ?? ''}">${STATS_MODE ? `Open full ${esc(lbl)} stats` : `Research ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ${esc(lbl)}` : esc(lbl)}`} →</button>
     <button class="btn" data-pcadd="${esc(id)}"${have?' disabled':''}>${have ? '✓ On slip' : `+ Add ${pq.n!=null ? `over ${esc(pq.n - 0.5)} ` : ''}${esc(lbl)} to slip`}</button></div>`;
   return playerCard(id, pq) + list + acts + `</div>` + others;
 }
@@ -1546,6 +1557,12 @@ function drawResearch(){
   const ready = sel && D(sel);
   const head = `<div class="rtop">${ph}${ready?`<nav class="snav" aria-label="Sections">${SECS.map(([k,lb,ic])=>`<button data-jump="${k}" class="${k===secOn?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ic}</svg>${lb}</button>`).join('')}${ptag(S(sel))}</nav>`:''}</div>`;
   if (!sel) {
+    if (STATS_MODE) { el.innerHTML = head + `<div class="welcome"><h1>NBA player stats in three taps</h1><p>Every number comes from real game logs, loaded live.</p>
+      <div class="steps">
+        <div><i>1</i><span><b>Pick a game</b><span>See both starting fives and who is injured.</span></span></div>
+        <div><i>2</i><span><b>Tap a player</b><span>Last 10 games at a glance, averages, and how often they reach a number you choose.</span></span></div>
+        <div><i>3</i><span><b>Open the game log</b><span>Minutes, points, rebounds, assists and threes for every game.</span></span></div>
+      </div></div>`; return; }
     el.innerHTML = head + strip + `<div class="welcome"><h1>Build your parlay in three steps</h1><p>Every number comes from real game logs, loaded live.</p>
       <div class="steps">
         <div><i>1</i><span><b>Find your players</b><span>Pick a game or team, or search a name. Tap + to add a player to your slip.</span></span></div>
@@ -1586,7 +1603,7 @@ function drawResearch(){
     <div class="panelbox">
       ${busy?`<div class="qload" style="padding-top:10px">Loading ${esc(PART_NAME[s.part].toLowerCase())} stats… ${pr.done} of ${pr.n} games</div>`:''}
       <div class="kpis">
-        ${YN[s.stat] ? `<div><small>Prop</small><b style="font-size:17px">${s.stat==='dd'?'2+ stats':'3+ stats'} at 10+</b><em>PTS, REB, AST, STL, BLK</em></div>` : `<div><small>Line</small><span class="stepper"><button data-step="-0.5" data-id="${esc(id)}" aria-label="Lower line">−</button><input data-line="${esc(id)}" value="${esc(l)}" inputmode="decimal" aria-label="Line"><button data-step="0.5" data-id="${esc(id)}" aria-label="Raise line">+</button></span></div>`}
+        ${YN[s.stat] ? `<div><small>Prop</small><b style="font-size:17px">${s.stat==='dd'?'2+ stats':'3+ stats'} at 10+</b><em>PTS, REB, AST, STL, BLK</em></div>` : `<div><small>${STATS_MODE?'Target':'Line'}</small><span class="stepper"><button data-step="-0.5" data-id="${esc(id)}" aria-label="Lower ${STATS_MODE?'target':'line'}">−</button><input data-line="${esc(id)}" value="${esc(l)}" inputmode="decimal" aria-label="${STATS_MODE?'Target':'Line'}"><button data-step="0.5" data-id="${esc(id)}" aria-label="Raise ${STATS_MODE?'target':'line'}">+</button></span></div>`}
         <div><small>Pick</small><span class="ou"><button class="${s.under?'':'on'}" data-ou="0" data-id="${esc(id)}">${ynWord(s.stat,false)}</button><button class="${s.under?'on':''}" data-ou="1" data-id="${esc(id)}">${ynWord(s.stat,true)}</button></span></div>
         <div><small>Hit rate ${rl}</small><b class="${rc(r)}">${r?Math.round(r.pct*100)+'%':'–'}</b><em>${r?r.h+' of '+r.n:''}</em></div>
         ${YN[s.stat] ? `<div><small>${esc(STATS[s.stat][0])}s ${rl}</small><b>${gs.filter(g=>f(g)>l).length}</b><em>in ${gs.length} games</em></div>`
@@ -2360,7 +2377,7 @@ function drawLive(){
     body = !teams.some(tp => (tp.statistics?.[0]?.athletes || []).some(a => (a.stats || []).length)) ? `<div class="nend">${st === 'pre' ? 'The box score starts at tip-off.' : 'No box score from ESPN yet.'}</div>`
       : teams.map(tp => { const b = tp.statistics?.[0] || {}, K = b.keys || [];
         return `<div class="lbt"><img src="${esc(teamBy(String(tp.team?.id))?.logo || '')}" alt="">${esc(tp.team?.displayName || '')}</div><div class="lbox"><table><thead><tr><th>Player</th>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${(b.athletes || []).map(a => `<tr class="${a.starter?'st':''}${mine.has(a.athlete?.id)?' mine':''}"><td><button data-view="${esc(a.athlete?.id || '')}">${esc(a.athlete?.shortName || a.athlete?.displayName || '')}</button></td>${(a.stats || []).length ? COLS.map(([k]) => `<td class="${k==='points'?'pts':''}">${esc(a.stats[K.indexOf(k)] ?? '')}</td>`).join('') : `<td class="dnp" colspan="${COLS.length}">${esc(a.reason || 'Did not play')}</td>`}</tr>`).join('')}</tbody></table></div>`; }).join('')
-      + '<div class="nend">Tap a player for their game log. Highlighted rows are on your bet slip.</div>';
+      + (STATS_MODE ? '<div class="nend">Tap a player for their game log.</div>' : '<div class="nend">Tap a player for their game log. Highlighted rows are on your bet slip.</div>');
   } else {
     body = vids.length ? vids.map(v => `<a class="lvid" href="${esc(v.links?.web?.href || 'https://www.espn.com/nba/game/_/gameId/'+g.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumbnail || '')}" alt="" loading="lazy"><span><b>${esc(v.headline || '')}</b><small>${v.duration ? `${Math.floor(v.duration/60)}:${String(v.duration%60).padStart(2,'0')} · ` : ''}Watch on ESPN</small></span></a>`).join('') + '<div class="nend">Clips open on ESPN.</div>'
       : `<div class="nend">No clips yet. ESPN posts highlights during and after the game.</div>`;
