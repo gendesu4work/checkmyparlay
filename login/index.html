@@ -318,7 +318,8 @@ h2{font:italic 800 34px/1 "Barlow Condensed",sans-serif;text-transform:uppercase
     $('#conf-p').textContent = msg; const d = $('#conf'); if (!d.open) d.showModal();
     $('#conf-ok').onclick = () => { d.close(); then && then(); };
   }
-  const done = () => location.href = '../';
+  // ?next=chat (from the Live chat panel): go back to the app with the chat open.
+  const done = () => location.href = new URLSearchParams(location.search).get('next') === 'chat' ? '../?chat=1' : '../';
   const busy = (btn, on, label) => { btn.disabled = on; if (label) btn.textContent = label; };
   const offline = () => confirmBox('Accounts couldn\'t load. Check your connection and refresh the page.', null, 'Can\'t connect');
   const LINK = location.origin + '/login/';
