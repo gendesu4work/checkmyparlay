@@ -728,6 +728,12 @@ dialog#upgrade::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .uplook{width:100%;min-height:42px;margin-top:12px}
 .uppay{margin:8px 0 0;text-align:center;font-size:12px;color:var(--faint)}
 .uppro{text-align:center;font-weight:700;color:var(--acc-tx)}
+.upplans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.upplans button{position:relative;display:grid;gap:2px;justify-items:start;align-content:start;text-align:left;padding:12px;border-radius:14px;background:var(--raise);border:1.5px solid var(--line);color:var(--ink)}
+.upplans button.on{border-color:var(--acc-tx);background:color-mix(in srgb,var(--acc) 10%,var(--raise))}
+.upplans b{font-size:15px}.upplans .pp{font-size:22px;font-weight:900;letter-spacing:-.01em}.upplans small{font-size:11.5px;color:var(--dim);line-height:1.3}
+.upplans em{position:absolute;top:-9px;right:10px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--acc);color:var(--acc-ink)}
+.upnote{margin:-6px 0 14px;padding:0 10px;font-size:12.5px;color:var(--dim)}.upnote .lnk{color:var(--acc-tx);font-weight:700;text-decoration:underline;padding:0;font-size:inherit}
 .upfine{margin:16px 0 0;text-align:center;font-size:11px;color:var(--faint)}
 /* Picks */
 @media(max-width:1099px){nav.tabs button{font-size:10.5px}}
@@ -882,23 +888,34 @@ const peso = n => '₱' + n.toLocaleString('en-PH', {minimumFractionDigits:2, ma
 const cache = {}, people = {}, lpm = {};  // lpm: each player's loading promise (for the Picks scan)
 let sel = null, todayIds = new Set(), games = [], browse = {mode:'home'};
 const S = id => st[id] ||= {stat:'pts', lines:{}, under:false, range:10, part:''};
-/* ===== Pro (preview) =====
+/* ===== Plans =====
    Free: full-game Points, Rebounds, Assists, 3PM with L5 / L10, up to 2 bets on the slip, News, Settings.
-   Pro (₱249 one-time): quarter and half stats, value check vs the book, unlimited bets, L20 / Season / Blend,
-   combo and special props, "all hit together", every theme, "Your players" news.
+   Standard (₱149 one-time): quarter stats (Q1-Q4), stat search, "Your players" news.
+   Pro (₱249 one-time, includes Standard; ₱100 upgrade from Standard): combo and special props (PRA, P+A, P+R, R+A,
+   steals, blocks, double/triple-double), picks, half stats, value check vs the book, unlimited bets,
+   L20 / Season / Blend, "all hit together", every theme.
    One free Pro look a day unlocks everything for one player until midnight.
-   Pro comes from the signed-in account (Supabase profiles.pro, see auth.js), cached on this device as cmp-pro. */
+   The plan comes from the signed-in account (Supabase profiles.pro / profiles.standard, see auth.js),
+   cached on this device as cmp-pro and cmp-std. */
 const FREE_STATS = new Set(['pts','reb','ast','3pm']), FREE_RANGES = new Set([5,10]), FREE_LEGS = 2, FREE_THEMES = new Set(['sunset']);
 const STATS_MODE = document.documentElement.classList.contains('statsmode');
 if (STATS_MODE) { document.title = 'NBA Player Stats'; const b = document.querySelector('header .brand'); if (b) b.innerHTML = 'NBA Player <span>Stats</span>'; document.getElementById('home')?.setAttribute('aria-label', 'NBA Player Stats home'); }
 const isPro = () => { try { return localStorage.getItem('cmp-pro') === '1'; } catch { return false; } };
+const isStd = () => { try { return isPro() || localStorage.getItem('cmp-std') === '1'; } catch { return false; } };
+const PRICE = {standard:149, pro:249, upgrade:100};
+const proPrice = () => isStd() && !isPro() ? PRICE.upgrade : PRICE.pro; // what Pro costs this account
+const QTRS = new Set(['1q','2q','3q','4q']); // quarters are Standard; halves (1h, 2h) are Pro
+const slipPartOk = k => !k || isPro() || (isStd() && QTRS.has(k));
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 const freeLook = () => { const f = load('cmp-look', {}); return f.day === todayKey() ? f.id : null; };
 const proFor = id => isPro() || (!!id && freeLook() === id);
-const legLocked = l => !isPro() && (slip.indexOf(l) >= FREE_LEGS || !FREE_STATS.has(l.stat) || !!l.part);
+const partOk = (id, k) => slipPartOk(k) || proFor(id);
+// Which upgrade a locked bet needs (for the sheet it opens).
+const lockWhy = l => slip.indexOf(l) >= FREE_LEGS ? 'legs' : !FREE_STATS.has(l.stat) ? 'props' : QTRS.has(l.part) ? 'quarters' : l.part ? 'halves' : 'props';
+const legLocked = l => !isPro() && (slip.indexOf(l) >= FREE_LEGS || !FREE_STATS.has(l.stat) || !slipPartOk(l.part));
 const LOCK = '<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // Put a player's research back on free settings when they aren't unlocked.
-function freeSettings(id){ if (proFor(id)) return; const s = S(id); if (!FREE_STATS.has(s.stat)) s.stat = 'pts'; s.part = ''; if (!FREE_RANGES.has(s.range)) s.range = 10; }
+function freeSettings(id){ if (proFor(id)) return; const s = S(id); if (!FREE_STATS.has(s.stat)) s.stat = 'pts'; if (!partOk(id, s.part)) s.part = ''; if (!FREE_RANGES.has(s.range)) s.range = 10; }
 
 /* Quarter stats: ESPN's game log only has full-game totals, so each game's play-by-play is
    loaded and counted per period. Finished games never change, so results are kept in localStorage. */
@@ -1109,9 +1126,9 @@ function drawSettings(){
         <a class="btn sm pri" href="login/">Sign in</a></div>
       <p class="fine" style="margin-top:8px">New here? <a href="login/#signup">Create an account</a></p>`)(account())}
     </div>
-    <div class="setsec"><h3>Check My Parlay Pro</h3>
-      <div class="setrow"><div><b>${isPro() ? '⭐ Pro is on' : 'Free version'}</b><p>${isPro() ? 'Every feature is unlocked on your account.' : 'Quarter stats, value check, unlimited bets and more are locked.'}</p></div>
-        ${isPro() ? '' : '<button class="btn sm pri" data-upgrade="settings">Get Pro · ₱249</button>'}</div>
+    <div class="setsec"><h3>Your plan</h3>
+      <div class="setrow"><div><b>${isPro() ? '⭐ Pro is on' : isStd() ? '⭐ Standard is on' : 'Free version'}</b><p>${isPro() ? 'Every feature is unlocked on your account.' : isStd() ? 'Quarter stats, stat search and "Your players" news are unlocked. Pro adds every prop, picks, unlimited bets and more.' : 'Quarter stats, stat search, picks, unlimited bets and more are locked.'}</p></div>
+        ${isPro() ? '' : isStd() ? `<button class="btn sm pri" data-upgrade="settings">Upgrade to Pro · ₱${PRICE.upgrade}</button>` : `<button class="btn sm pri" data-upgrade="settings">See plans · from ₱${PRICE.standard}</button>`}</div>
     </div>
     ${isPro() ? `<div class="setsec"><h3>Opening animation</h3>
       <div class="setrow"><div><b>Play the logo animation</b><p>The logo sketches itself, then moves to the top left, every time you open Check My Parlay. A Pro extra.</p></div>
@@ -1449,15 +1466,15 @@ function searchRow(i){
 function statTip(i){
   const ln = lastName(i.displayName), [n,k] = [[20,'pts'],[8,'reb'],[6,'ast'],[3,'3pm']][[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%4];
   return `<button class="stip" data-qex="${esc(i.displayName)}" data-n="${n}" data-qs="${k}"><span class="hoic" aria-hidden="true">🔥</span>
-    <span><b>How often does ${esc(ln)} hit it? ${isPro()?'':`<em class="prob">${LOCK}PRO</em>`}</b><small>Add a number to your search, like <q>${esc(ln)} ${n} ${esc(qword(k))}</q>, to see every game this season ${esc(ln)} reached it.</small></span><i aria-hidden="true">›</i></button>`;
+    <span><b>How often does ${esc(ln)} hit it? ${isStd()?'':`<em class="prob">${LOCK}STANDARD</em>`}</b><small>Add a number to your search, like <q>${esc(ln)} ${n} ${esc(qword(k))}</q>, to see every game this season ${esc(ln)} reached it.</small></span><i aria-hidden="true">›</i></button>`;
 }
 // Name + number for a free user: a locked preview of the stat search.
 function lockedStat(i, pq){
   const ln = lastName(i.displayName), lbl = qword(pq.stat), hs = [62,88,45,96,71,54];
   return `<div class="slock"><div class="slhd"><img src="${esc(headshot(i.id))}" alt=""><div><small>Stat search</small><b>How often does ${esc(ln)} get ${esc(pq.n)}+ ${esc(lbl)}?</b></div></div>
     <div class="slprev" aria-hidden="true"><div class="slbars">${hs.map(h=>`<i style="height:${h}%"></i>`).join('')}</div><p><b>11 of 18 games · 61%</b></p></div>
-    <div class="slcta">${LOCK.replace('lki','lkbig')}<b>Stat search is a Pro feature</b><span>See every game this season ${esc(ln)} got ${esc(pq.n)}+ ${esc(lbl)}, the hit rate, last 6 games and the next matchup.</span>
-      <div class="slbtns"><button class="btn pri" data-upgrade="statsearch" data-id="${esc(i.id)}">Unlock Pro · ₱249</button><button class="btn" data-view="${esc(i.id)}">Open ${esc(ln)}'s research</button></div></div></div>`;
+    <div class="slcta">${LOCK.replace('lki','lkbig')}<b>Stat search comes with Standard</b><span>See every game this season ${esc(ln)} got ${esc(pq.n)}+ ${esc(lbl)}, the hit rate, last 6 games and the next matchup.</span>
+      <div class="slbtns"><button class="btn pri" data-upgrade="statsearch" data-id="${esc(i.id)}">Unlock Standard · ₱${PRICE.standard}</button><button class="btn" data-view="${esc(i.id)}">Open ${esc(ln)}'s research</button></div></div></div>`;
 }
 function searchHTML(){
   const b = browse, items = b.items, pq = b.pq;
@@ -1468,7 +1485,7 @@ function searchHTML(){
   // Name only: just the players. Tapping one opens Player research.
   if (pq.n == null) return plist('Players', items) + `<p class="rhint">${STATS_MODE ? 'Tap a player to open their stats.' : 'Tap a player to open their research. Tap + to add them to your slip.'}</p>` + statTip(items[0]);
   const id = items[0].id, c = cache[id] || {}, d = D(id);
-  if (!STATS_MODE && !proFor(id)) return lockedStat(items[0], pq) + plist('Players matching “'+esc(pq.name)+'”', items);
+  if (!STATS_MODE && !proFor(id) && !isStd()) return lockedStat(items[0], pq) + plist('Players matching “'+esc(pq.name)+'”', items);
   if (!cache[id]) { loadPlayer(id); lpm[id]?.finally(() => { if (browse === b) drawBrowse(); }); }
   const others = plist('Other players matching “'+esc(pq.name)+'”', items.slice(1));
   if (!d) return (c.err ? `<div class="empty r">Could not load this player (${esc(c.err)}).</div>` : `<div class="skel" style="height:320px"></div>`) + others;
@@ -1536,7 +1553,7 @@ function quarters(id){
   const qa = [1,2,3,4].map(n => rows.length ? avg(rows, r=>r.q[n-1]) : null);
   const ota = otRows.length ? avg(otRows, r=>r.ot) : null;
   const mx = Math.max(...qa.filter(v=>v!=null), ota||0, 0.1), tot = rows.length ? avg(rows, r=>r.tot) : 0;
-  const tile = (lbl, v, part, onq) => `<button class="qtile${onq?' on':''}" data-part="${part}" data-id="${esc(id)}" aria-pressed="${onq}" title="Show ${esc(PART_NAME[part]||'overtime')} stats">
+  const tile = (lbl, v, part, onq) => `<button class="qtile${onq?' on':''}" ${partOk(id, part) ? `data-part="${part}"` : 'data-upgrade="halves"'} data-id="${esc(id)}" aria-pressed="${onq}" title="Show ${esc(PART_NAME[part]||'overtime')} stats">
       <small><span>${lbl}</span><span>${v!=null&&tot&&part?Math.round(v/tot*100)+'%':''}</span></small><b>${v==null?'–':f1(v)}</b><span class="bar"><i style="width:${v==null?0:v/mx*100}%"></i></span></button>`;
   const tiles = `<div class="qtiles${anyOT?' ot':''}">${[1,2,3,4].map(n=>tile('Q'+n, qa[n-1], n+'q', inPart(n))).join('')}${anyOT?tile('OT', ota, '2h', s.part==='2h'):''}</div>
     <div class="qtip">Average ${esc(SHORT[s.stat].toLowerCase())} per quarter${anyOT?' (OT: games that went to overtime)':''}. Tap a quarter to research that period.</div>`;
@@ -1593,7 +1610,7 @@ function drawResearch(){
         <li><i>3</i><b>Build your parlay</b><span>Tap + to add bets. See how often they all hit together.</span></li>
       </ol>
       <div class="dtry"><p>Popular players</p><div class="hoex">${NEX.map(nm=>`<button data-qname="${esc(nm)}">${esc(nm)}</button>`).join('')}</div>
-        <p>Stat search ${isPro()?'':`<em class="prob">${LOCK}PRO</em>`}</p><div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div>
+        <p>Stat search ${isStd()?'':`<em class="prob">${LOCK}STANDARD</em>`}</p><div class="hoex">${QEX.map(([nm,n,k])=>`<button data-qex="${esc(nm)}" data-n="${n}" data-qs="${k}">${esc(lastName(nm))} <b>${n}+ ${esc(qword(k))}</b></button>`).join('')}</div></div>
     </div>`;
     el.innerHTML = head + strip + dwel + `<div class="welcome m-only"><h1>Build your parlay in three steps</h1><p>Every number comes from real game logs, loaded live.</p>
       <div class="steps">
@@ -1627,7 +1644,7 @@ function drawResearch(){
     ${look ? `<div class="lookbar">⭐ <span><b>Free Pro look today:</b> everything is unlocked for ${esc(d.name.split(' ').slice(-1)[0])} until midnight.</span><button class="btn sm pri" data-upgrade="look">Get Pro for all</button></div>` : ''}
     <div class="ctrl">
       <div class="crow"><span class="clab" id="lab-stat">Stat</span><div class="seg stats" role="tablist" aria-labelledby="lab-stat">${Object.keys(STATS).map(k=>!pro && !FREE_STATS.has(k) ? `<button class="lk" data-upgrade="props" data-id="${esc(id)}" title="Pro">${LOCK}${SHORT[k]}</button>` : `<button role="tab" aria-selected="${k===s.stat}" class="${k===s.stat?'on':''}" data-stat="${k}" data-id="${esc(id)}">${SHORT[k]}</button>`).join('')}</div></div>
-      <div class="crow"><span class="clab" id="lab-per">Period</span><div class="seg q" role="group" aria-labelledby="lab-per">${PARTS.map(([k,lb])=>k && !pro ? `<button class="lk" data-upgrade="quarters" data-id="${esc(id)}" title="Pro">${LOCK}${lb}</button>` : `<button aria-pressed="${k===(s.part||'')}" class="${k===(s.part||'')?'on':''}" data-part="${k}" data-id="${esc(id)}" title="${esc(YN[s.stat]&&k?'Full game only for this prop':PART_NAME[k])}"${YN[s.stat]&&k?' disabled style="opacity:.35"':''}>${k?lb:'Full game'}</button>`).join('')}</div></div>
+      <div class="crow"><span class="clab" id="lab-per">Period</span><div class="seg q" role="group" aria-labelledby="lab-per">${PARTS.map(([k,lb])=>!partOk(id, k) ? `<button class="lk" data-upgrade="${QTRS.has(k)?'quarters':'halves'}" data-id="${esc(id)}" title="${QTRS.has(k)?'Standard':'Pro'}">${LOCK}${lb}</button>` : `<button aria-pressed="${k===(s.part||'')}" class="${k===(s.part||'')?'on':''}" data-part="${k}" data-id="${esc(id)}" title="${esc(YN[s.stat]&&k?'Full game only for this prop':PART_NAME[k])}"${YN[s.stat]&&k?' disabled style="opacity:.35"':''}>${k?lb:'Full game'}</button>`).join('')}</div></div>
     </div>
 
     <section class="rsec" id="sec-ov">
@@ -1653,8 +1670,8 @@ function drawResearch(){
 
     <section class="rsec" id="sec-qt">
     <div class="shd"><h3>By quarter</h3><span class="sub2">${esc(STATS[s.stat][0])} · ${esc(rangeTxt)}${qt.n?` · ${qt.n} games`:''}</span></div>
-    ${pro ? `<div class="panelbox">${qt.tiles}${qt.body}</div>` : `<div class="panelbox lockwrap"><div class="blur" aria-hidden="true"><div class="qtiles">${['Q1','Q2','Q3','Q4'].map((q,i)=>`<div class="qtile"><small><span>${q}</span><span>${[24,27,26,23][i]}%</span></small><b>${['6.1','7.4','6.8','5.9'][i]}</b><span class="bar"><i style="width:${[78,100,90,74][i]}%"></i></span></div>`).join('')}</div><div style="height:120px"></div></div>
-      <div class="lockcta">${LOCK.replace('lki','lkbig')}<b>Quarter and half stats are Pro</b><span>${qt.best && !YN[s.stat] ? `${esc(d.name.split(' ').slice(-1)[0])}'s best quarter for ${esc(SHORT[s.stat].toLowerCase())} is <b>${qt.best}</b>. See every quarter, half and line with Pro.` : 'See how every player does in each quarter and half, and research 1Q, 1H and 2H props.'}</span><button class="btn pri" data-upgrade="quarters" data-id="${esc(id)}">Unlock Pro · ₱249</button></div></div>`}
+    ${pro || isStd() ? `<div class="panelbox">${qt.tiles}${qt.body}</div>` : `<div class="panelbox lockwrap"><div class="blur" aria-hidden="true"><div class="qtiles">${['Q1','Q2','Q3','Q4'].map((q,i)=>`<div class="qtile"><small><span>${q}</span><span>${[24,27,26,23][i]}%</span></small><b>${['6.1','7.4','6.8','5.9'][i]}</b><span class="bar"><i style="width:${[78,100,90,74][i]}%"></i></span></div>`).join('')}</div><div style="height:120px"></div></div>
+      <div class="lockcta">${LOCK.replace('lki','lkbig')}<b>Quarter stats come with Standard</b><span>${qt.best && !YN[s.stat] ? `${esc(d.name.split(' ').slice(-1)[0])}'s best quarter for ${esc(SHORT[s.stat].toLowerCase())} is <b>${qt.best}</b>. See every quarter and line with Standard.` : 'See how every player does in each quarter, and research 1Q to 4Q props.'}</span><button class="btn pri" data-upgrade="quarters" data-id="${esc(id)}">Unlock Standard · ₱${PRICE.standard}</button></div></div>`}
     </section>
 
     <section class="rsec" id="sec-gl">
@@ -1707,7 +1724,7 @@ function drawSlip(){
     const status = d?.status ? ` · <span class="r">${esc(d.status)}</span>` : '';
     const rows = bets.map(l => {
       const p = d && d.games.length ? legP(l) : null, ln = lineOf(l);
-      if (legLocked(l)) return `<div class="bet off lockedbet"><div class="bt"><span class="lkdot">${LOCK}</span><span class="bsum">${l.under?'Under':'Over'} ${ln==null?'…':esc(ln)} <b>${esc(STATS[l.stat][0])}</b>${l.part?` <span class="ptag">${esc(PNAME(l.part))}</span>`:''}</span><button class="btn sm pri" data-upgrade="${slip.indexOf(l) >= FREE_LEGS ? 'legs' : l.part ? 'quarters' : 'props'}">Pro</button><button class="x" data-lrm="${l.lid}" aria-label="Remove ${esc(betName(l))} bet">×</button></div><p class="lknote">${slip.indexOf(l) >= FREE_LEGS ? `Free slips count ${FREE_LEGS} bets. Unlock Pro for unlimited bets.` : 'This prop is Pro. It isn\'t counted in the chance below.'}</p></div>`;
+      if (legLocked(l)) return `<div class="bet off lockedbet"><div class="bt"><span class="lkdot">${LOCK}</span><span class="bsum">${l.under?'Under':'Over'} ${ln==null?'…':esc(ln)} <b>${esc(STATS[l.stat][0])}</b>${l.part?` <span class="ptag">${esc(PNAME(l.part))}</span>`:''}</span><button class="btn sm pri" data-upgrade="${lockWhy(l)}">Unlock</button><button class="x" data-lrm="${l.lid}" aria-label="Remove ${esc(betName(l))} bet">×</button></div><p class="lknote">${slip.indexOf(l) >= FREE_LEGS ? `Free slips count ${FREE_LEGS} bets. Unlock Pro for unlimited bets.` : lockWhy(l) === 'quarters' ? 'Quarter bets need Standard. It isn\'t counted in the chance below.' : 'This prop is Pro. It isn\'t counted in the chance below.'}</p></div>`;
       return `<div class="bet${l.on?'':' off'}">
         <div class="bt"><input type="checkbox" data-lon="${l.lid}" ${l.on?'checked':''} aria-label="Include ${esc(betName(l))}">
           <span class="bsum">${d?YN[l.stat]?`<b>${esc(STATS[l.stat][0])}</b> ${l.under?'No':'Yes'}`:`${l.under?'Under':'Over'} ${ln==null?'…':esc(ln)} <b>${esc(STATS[l.stat][0])}</b>${l.part?` <span class="ptag">${esc(PNAME(l.part))}</span>`:''}`:'<span class="dim">Loading…</span>'}</span>
@@ -1716,7 +1733,7 @@ function drawSlip(){
         ${d ? liveLeg(l) : ''}
         ${d ? `<div class="lc">
           <select data-lprop="${l.lid}" aria-label="Prop">${Object.keys(STATS).map(k=>`<option value="${k}" ${k===l.stat?'selected':''}${!isPro()&&!FREE_STATS.has(k)?' disabled':''}>${!isPro()&&!FREE_STATS.has(k)?'🔒 ':''}${STATS[k][0]}</option>`).join('')}</select>
-          <select data-lpart="${l.lid}" aria-label="Period"${YN[l.stat]?' disabled':''}>${PARTS.map(([k])=>`<option value="${k}" ${k===(l.part||'')?'selected':''}${!isPro()&&k?' disabled':''}>${!isPro()&&k?'🔒 ':''}${esc(PNAME(k))}</option>`).join('')}</select>
+          <select data-lpart="${l.lid}" aria-label="Period"${YN[l.stat]?' disabled':''}>${PARTS.map(([k])=>`<option value="${k}" ${k===(l.part||'')?'selected':''}${!slipPartOk(k)?' disabled':''}>${!slipPartOk(k)?'🔒 ':''}${esc(PNAME(k))}</option>`).join('')}</select>
           <span class="ou"><button class="${l.under?'':'on'}" data-lou="${l.lid}" data-v="0">${ynWord(l.stat,false)}</button><button class="${l.under?'on':''}" data-lou="${l.lid}" data-v="1">${ynWord(l.stat,true)}</button></span>
           <span class="stepper"${YN[l.stat]?' hidden':''}><button data-lstep="${l.lid}" data-v="-0.5" aria-label="Lower line">−</button><input data-lline="${l.lid}" value="${esc(ln ?? '')}" inputmode="decimal" aria-label="Line"><button data-lstep="${l.lid}" data-v="0.5" aria-label="Raise line">+</button></span>
         </div><div class="meterline"><i style="width:${(p||0)*100}%;background:${pbg(p||0)}"></i></div>` : ''}
@@ -1734,7 +1751,7 @@ function drawSlip(){
   if (!isPro() && !FREE_RANGES.has(bet.basis)) bet.basis = 10;
   const {legs: on, p} = legProb();
   const tog = together(on);
-  const slipMore = !isPro() && slip.length >= FREE_LEGS ? `<button class="upsell" data-upgrade="legs">${LOCK}<span><b>Want a bigger parlay?</b> Free slips hold ${FREE_LEGS} bets. Pro has no limit.</span><em>₱249</em></button>` : '';
+  const slipMore = !isPro() && slip.length >= FREE_LEGS ? `<button class="upsell" data-upgrade="legs">${LOCK}<span><b>Want a bigger parlay?</b> Free slips hold ${FREE_LEGS} bets. Pro has no limit.</span><em>₱${proPrice()}</em></button>` : '';
   const warns = [], byTeam = {}, byPlayer = {};
   on.forEach(l => (byPlayer[l.id] ||= []).push(l));
   Object.keys(byPlayer).forEach(id => (byTeam[D(id).abbr] ||= []).push(D(id).name));
@@ -2070,7 +2087,7 @@ function drawNews(){
   el.innerHTML = `<div class="nhead">
       <div class="ntop"><h2>NBA News</h2><span class="nsub">${news.at?'Updated '+ago(news.at)+(ago(news.at)==='now'?'':' ago'):''}</span>
         <button class="iconbtn" data-newsreload aria-label="Refresh news" title="Refresh news">↻</button><button class="iconbtn nclose" data-news aria-label="Close news" title="Close (Esc)">×</button></div>
-      <div class="nfilt" role="tablist" aria-label="Filter news">${NFILT.filter(([k])=>k!=='you'||fy.ids.size).map(([k,lb])=>k==='you'&&!isPro()?`<button class="lk" data-upgrade="news">${LOCK}${lb}</button>`:`<button role="tab" aria-selected="${k===filt}" class="${k===filt?'on':''}" data-nfilt="${k}">${lb}</button>`).join('')}</div>
+      <div class="nfilt" role="tablist" aria-label="Filter news">${NFILT.filter(([k])=>k!=='you'||fy.ids.size).map(([k,lb])=>k==='you'&&!isStd()?`<button class="lk" data-upgrade="news">${LOCK}${lb}</button>`:`<button role="tab" aria-selected="${k===filt}" class="${k===filt?'on':''}" data-nfilt="${k}">${lb}</button>`).join('')}</div>
     </div>
     ${newN ? `<div class="nnew"><button data-newsshow>↑ ${newN} new post${newN>1?'s':''}</button></div>` : ''}
     ${!news.items.length ? (news.err ? `<div class="nend">Couldn't load news (${esc(news.err)}).<br><br><button class="btn" data-newsreload>Try again</button></div>` : '<div class="nskel"></div><div class="nskel"></div><div class="nskel"></div>')
@@ -2119,48 +2136,65 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 
 /* Upgrade sheet. */
-const PRO_FEATS = [
+// Standard (₱149): the first three. Pro (₱249) is everything, Standard included.
+const STD_FEATS = [
+  ['quarters','Quarter stats','Every player by Q1, Q2, Q3 and Q4, with hit rates for quarter props.'],
   ['statsearch','Stat search','Type a player and a number, like "Tatum 20 points", to see every game this season they hit it.'],
-  ['quarters','Quarter and half stats','Every player by Q1, Q2, Q3, Q4, 1H and 2H, with hit rates for quarter props.'],
-  ['value','Value check vs your book','Compares the stats with the book\'s odds, shows the fair price and whether the parlay is worth it.'],
+  ['news','"Your players" news','A news filter for the players on your slip and their teams.']];
+const PRO_FEATS = [
   ['picks','Today\'s picks','Every ranked pick from today\'s games and the best 3-leg parlay of the day.'],
-  ['legs','Unlimited bets on the slip','Build 3, 4, 6-leg parlays. Free slips hold 2.'],
   ['props','All props','PRA, Pts+Ast, Pts+Reb, Reb+Ast, Steals, Blocks, Double-Double and Triple-Double.'],
+  ['legs','Unlimited bets on the slip','Build 3, 4, 6-leg parlays. Free slips hold 2.'],
+  ['value','Value check vs your book','Compares the stats with the book\'s odds, shows the fair price and whether the parlay is worth it.'],
+  ['halves','Half stats','1st and 2nd half splits, and 1H / 2H props.'],
   ['ranges','Longer history','L20, full season and Blend, not just the last 5 or 10 games.'],
   ['together','"All hit together"','How often every leg of your parlay hit in the same game.'],
-  ['themes','Every theme','All 8 colour themes in dark and light mode.'],
-  ['news','"Your players" news','A news filter for the players on your slip and their teams.']];
-const UP_TOP = ['picks','legs','value','quarters']; // what bettors want most, shown before the fold
-let upCtx = {why:'', id:null};
+  ['themes','Every theme','All 8 colour themes in dark and light mode.']];
+const STD_WHY = new Set(STD_FEATS.map(f => f[0]));
+const UP_TOP = ['picks','props','legs','value']; // what bettors want most, shown before the fold
+const owns = plan => plan === 'standard' ? isStd() : isPro();
+let upCtx = {why:'', id:null, plan:'pro'};
 function openUpgrade(why, id){
-  upCtx = {why, id: id || (why==='look' ? null : sel)};
-  const d = $('#upgrade'), lookId = upCtx.id, lookName = lookId && (D(lookId)?.name || slip.find(l=>l.id===lookId)?.name || people[lookId]?.name || '');
-  const canLook = !isPro() && lookId && !freeLook() && ['quarters','props','ranges','statsearch'].includes(why);
-  const pro = isPro();
+  // Standard features open on the Standard plan, everything else on Pro. Coming back to buy: the plan they picked.
+  const plan = why === 'resume' ? load('cmp-buy-plan', 'pro') : STD_WHY.has(why) && !isStd() ? 'standard' : 'pro';
+  upCtx = {why, id: id || (why==='look' ? null : sel), plan};
+  drawUpgrade();
+  const d = $('#upgrade'); if (!d.open) d.showModal();
+}
+function drawUpgrade(){
+  const {why} = upCtx, lookId = upCtx.id, lookName = lookId && (D(lookId)?.name || slip.find(l=>l.id===lookId)?.name || people[lookId]?.name || '');
+  const canLook = !isPro() && lookId && !freeLook() && ['quarters','halves','props','ranges','statsearch'].includes(why);
+  const pro = isPro(), up = isStd() && !pro, plan = up || pro ? 'pro' : upCtx.plan, std = plan === 'standard';
+  const price = std ? PRICE.standard : up ? PRICE.upgrade : PRICE.pro, pname = std ? 'Standard' : 'Pro';
+  const li = ([k,t,dsc]) => `<li class="${k===why?'hl':''}"><i>✓</i><span><b>${esc(t)}</b>${esc(dsc)}</span></li>`;
+  let feats;
+  if (std) feats = `<ul class="upfeats">${STD_FEATS.map(li).join('')}</ul><p class="upnote">Want every prop, picks and unlimited bets? <button class="lnk" data-plan="pro">Pro is ₱${PRICE.pro}</button>, or upgrade later for ₱${PRICE.upgrade}.</p>`;
+  else { // the reason they tapped first, then the strongest; the rest folded away so the price stays in view
+    const order = [why, ...UP_TOP].filter((k,n,a) => PRO_FEATS.some(f=>f[0]===k) && a.indexOf(k)===n).slice(0,4);
+    const top = order.map(k => PRO_FEATS.find(f=>f[0]===k)), rest = PRO_FEATS.filter(f => !order.includes(f[0]));
+    const inc = `<li class="${STD_WHY.has(why)?'hl':''}"><i>✓</i><span><b>${up ? 'You keep Standard' : 'Everything in Standard'}</b>Quarter stats, stat search and "Your players" news.</span></li>`;
+    feats = `<ul class="upfeats">${inc}${top.map(li).join('')}</ul><details class="upmore"><summary>+ ${rest.length} more Pro features</summary><ul class="upfeats">${rest.map(li).join('')}</ul></details>`;
+  }
+  const plans = pro || up ? '' : `<div class="upplans" role="radiogroup" aria-label="Plan">${[['standard','Standard',PRICE.standard,'Quarters, stat search, player news'],['pro','Pro',PRICE.pro,'Everything']].map(([k,n,pr,sub]) =>
+    `<button role="radio" aria-checked="${k===plan}" class="${k===plan?'on':''}" data-plan="${k}">${k==='pro'?'<em>Best value</em>':''}<b>${n}</b><span class="pp">₱${pr}</span><small>${sub}</small></button>`).join('')}</div>`;
   $('#upbody').innerHTML = `<div class="uphero"><button class="iconbtn" data-closeup aria-label="Close">×</button>
-      <img src="logo-mark.png" alt="" width="64" height="64"><span class="uptag">Launch price</span>
-      <h2 id="up-title">Check My Parlay <span>Pro</span></h2>
-      <div class="upprice"><b>₱249</b><span>one-time payment</span></div></div>
+      <img src="logo-mark.png" alt="" width="64" height="64"><span class="uptag">${up ? 'Upgrade' : 'Launch price'}</span>
+      <h2 id="up-title">Check My Parlay <span>${pname}</span></h2>
+      <div class="upprice"><b>₱${price}</b><span>${up ? `one-time upgrade (you paid ₱${PRICE.standard} for Standard)` : 'one-time payment'}</span></div></div>
     <div class="upbody">
       ${pro ? '<p class="uppro">⭐ Pro is already on for this device.</p>' : ''}
-      ${(() => { // the reason they tapped first, then the strongest four; the rest folded away so the price stays in view
-        const li = ([k,t,dsc]) => `<li class="${k===why?'hl':''}"><i>✓</i><span><b>${esc(t)}</b>${esc(dsc)}</span></li>`;
-        const order = [why, ...UP_TOP].filter((k,n,a) => PRO_FEATS.some(f=>f[0]===k) && a.indexOf(k)===n).slice(0,4);
-        const top = order.map(k => PRO_FEATS.find(f=>f[0]===k)), rest = PRO_FEATS.filter(f => !order.includes(f[0]));
-        return `<ul class="upfeats">${top.map(li).join('')}</ul><details class="upmore"><summary>+ ${rest.length} more Pro features</summary><ul class="upfeats">${rest.map(li).join('')}</ul></details>`;
-      })()}
-      ${pro ? '' : `<button class="btn pri upbuy" data-buy>${account() ? 'Unlock Pro · ₱249' : 'Get Pro · ₱249'}</button>
-      ${account() ? '' : '<ol class="upsteps"><li><b>Make a free account</b> (30 seconds)</li><li><b>Pay once</b> with GCash, Maya or card</li><li><b>Pro switches on</b> right away</li></ol>'}
+      ${plans}${feats}
+      ${pro ? '' : `<button class="btn pri upbuy" data-buy="${plan}">${up ? `Upgrade to Pro · ₱${price}` : `${account() ? 'Unlock' : 'Get'} ${pname} · ₱${price}`}</button>
+      ${account() ? '' : `<ol class="upsteps"><li><b>Make a free account</b> (30 seconds)</li><li><b>Pay once</b> with GCash, Maya or card</li><li><b>${pname} switches on</b> right away</li></ol>`}
       <p class="uppay">GCash · Maya · Card. Pay once, no subscription. By paying you agree to the <a href="terms/" target="_blank" rel="noopener">Terms</a>.</p>
       ${account() ? '' : '<p class="uppay">Already have an account? <a href="login/" data-buynext>Sign in</a></p>'}
       ${canLook ? `<button class="btn uplook" data-uselook="${esc(lookId)}">⭐ Use today's free Pro look on ${esc(lookName.split(' ').slice(-1)[0] || 'this player')}</button><p class="uppay">One player a day, everything unlocked until midnight.</p>` : ''}`}
       <p class="upfine">Stats research only. Past results don't guarantee the next game. For 18+.</p>
     </div>`;
-  if (!d.open) d.showModal();
 }
 function proChanged(){
   if (!isPro() && !FREE_THEMES.has(PCTheme.load().theme || PCTheme.DEFAULT_THEME)) PCTheme.set({theme: PCTheme.DEFAULT_THEME});
-  if (!isPro() && news.filt === 'you') news.filt = 'all';
+  if (!isStd() && news.filt === 'you') news.filt = 'all';
   drawPro(); persist(); drawResearch(); drawSlip(); drawNews(); drawPicks(); drawBrowse();
   if ($('#settings').open) drawSettings();
 }
@@ -2169,20 +2203,22 @@ function drawPro(){
   const b = $('#probtn'); if (!b) return;
   b.classList.toggle('on', isPro());
   b.innerHTML = isPro() ? '⭐ <span>PRO</span>' : '⭐ <span><span class="gp">Go </span>Pro</span>';
-  b.title = isPro() ? 'Check My Parlay Pro is on' : 'Unlock Check My Parlay Pro · ₱249';
+  b.title = isPro() ? 'Check My Parlay Pro is on' : isStd() ? `Standard is on. Upgrade to Pro · ₱${PRICE.upgrade}` : `See plans: Standard ₱${PRICE.standard}, Pro ₱${PRICE.pro}`;
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-upgrade],[data-closeup],[data-buy],[data-uselook],[data-signout],[data-buynext]'); if (!t) return;
+  const t = e.target.closest('[data-upgrade],[data-closeup],[data-buy],[data-plan],[data-uselook],[data-signout],[data-buynext]'); if (!t) return;
   const ds = t.dataset;
-  if ('buynext' in ds) { save('cmp-buy-next', Date.now()); return; } // the link itself goes on to the sign-in page
+  if ('buynext' in ds) { save('cmp-buy-next', Date.now()); save('cmp-buy-plan', upCtx.plan); return; } // the link itself goes on to the sign-in page
+  if (ds.plan) { e.preventDefault(); upCtx.plan = ds.plan; return drawUpgrade(); }
   if (ds.upgrade) { e.preventDefault(); e.stopPropagation(); if ($('#settings').open && ds.upgrade !== 'settings' && ds.upgrade !== 'themes') {} if ($('#settings').open) $('#settings').close(); return openUpgrade(ds.upgrade, ds.id); }
   if ('closeup' in ds) return $('#upgrade').close();
-  if ('buy' in ds) { // SikatPay checkout (supabase checkout function); Pro switches on when the webhook confirms payment
-    // Not signed in: remember they were buying, so the sheet opens again when they come back signed in.
-    if (!account() || !window.CMPAuth) { save('cmp-buy-next', Date.now()); location.href = 'login/#signup'; return; }
+  if ('buy' in ds) { // SikatPay checkout (supabase checkout function); the plan switches on when the webhook confirms payment
+    const plan = ds.buy === 'standard' ? 'standard' : 'pro', label = t.textContent;
+    // Not signed in: remember they were buying (and what), so the sheet opens again when they come back signed in.
+    if (!account() || !window.CMPAuth) { save('cmp-buy-next', Date.now()); save('cmp-buy-plan', plan); location.href = 'login/#signup'; return; }
     t.disabled = true; t.textContent = 'Opening checkout…';
-    CMPAuth.checkout().then(url => { location.href = url; })
-      .catch(err => { t.disabled = false; t.textContent = 'Unlock Pro · ₱249'; toast(err.message || 'Could not start the payment. Please try again.'); });
+    CMPAuth.checkout(plan).then(url => { location.href = url; })
+      .catch(err => { t.disabled = false; t.textContent = label; toast(err.message || 'Could not start the payment. Please try again.'); });
     return;
   }
   if (ds.uselook) { save('cmp-look', {day: todayKey(), id: ds.uselook}); $('#upgrade').close(); toast('Free Pro look unlocked until midnight'); return proChanged(); }
@@ -2192,21 +2228,23 @@ $('#upgrade').addEventListener('click', e => { if (e.target.id === 'upgrade') e.
 drawPro();
 /* Check the account with Supabase on every open: picks up Pro turned on for this account, or a sign-out elsewhere. */
 if (window.CMPAuth) {
-  const before = () => (localStorage.getItem('cmp-account') || '') + (localStorage.getItem('cmp-pro') || '');
+  const before = () => (localStorage.getItem('cmp-account') || '') + (localStorage.getItem('cmp-pro') || '') + (localStorage.getItem('cmp-std') || '');
   const sync = () => { const b = before(); return CMPAuth.refresh().then(() => { if (before() !== b) proChanged(); }).catch(() => {}); };
   // Back from making an account (or signing in) in the middle of buying: pick up where they left off, within a day.
   sync().then(() => {
     const at = load('cmp-buy-next', 0); if (!at) return;
-    if (isPro() || Date.now() - at > 864e5) return localStorage.removeItem('cmp-buy-next');
+    if (owns(load('cmp-buy-plan', 'pro')) || Date.now() - at > 864e5) return localStorage.removeItem('cmp-buy-next');
     if (!account()) return;
     localStorage.removeItem('cmp-buy-next');
-    openUpgrade('resume'); toast("You're signed in. One more step to unlock Pro.");
+    openUpgrade('resume'); toast(`You're signed in. One more step to unlock ${load('cmp-buy-plan', 'pro') === 'standard' ? 'Standard' : 'Pro'}.`);
   });
   // Back from SikatPay: the webhook switches Pro on a few seconds after payment, so keep checking for a minute.
-  if (/[?&]paid=1/.test(location.search)) {
+  const paid = new URLSearchParams(location.search).get('paid'); // 'standard', 'pro', or '1' from older Pro checkouts
+  if (paid) {
     history.replaceState(null, '', location.pathname + location.hash);
-    toast('Payment received. Unlocking Pro…');
-    let tries = 0; const poll = setInterval(() => { if (isPro() || ++tries > 20) { clearInterval(poll); toast(isPro() ? '⭐ Pro is on. Enjoy!' : 'Still waiting for the payment to confirm. Pro switches on by itself.'); return; } sync(); }, 3000);
+    const plan = paid === 'standard' ? 'standard' : 'pro', nm = plan === 'standard' ? 'Standard' : 'Pro';
+    toast(`Payment received. Unlocking ${nm}…`);
+    let tries = 0; const poll = setInterval(() => { if (owns(plan) || ++tries > 20) { clearInterval(poll); toast(owns(plan) ? `⭐ ${nm} is on. Enjoy!` : `Still waiting for the payment to confirm. ${nm} switches on by itself.`); return; } sync(); }, 3000);
   }
   CMPAuth.sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') sync(); });
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
@@ -2295,7 +2333,7 @@ function picksBody(list){
   const fake = i => `<article class="pick"><div class="prk">${i+2}</div><span class="av"></span><div class="pm"><div class="pwho"><b>Player name</b><span>TEAM vs OPP · 8:00 AM</span><em class="pconf strong">Strong</em></div><div class="pline"><span class="o">Over</span> 22.5 Points</div><div class="pstats"><span><b>9/10</b> L10</span><span><b>5/5</b> L5</span><span><b>15/20</b> L20</span></div><div class="spark">${[6,8,5,9,7,8,6,9,8,7].map(v=>`<i style="height:${v*10}%;background:var(--green)"></i>`).join('')}</div></div></article>`;
   const top = list.find(p => FREE_STATS.has(p.stat)) || list[0];
   return (top ? pickCard(top, list.indexOf(top)) : '') + (list.length > 1 ? `<div class="lockwrap" style="min-height:360px"><div class="blur" aria-hidden="true">${[0,1,2].map(fake).join('')}</div>
-    <div class="lockcta">${LOCK.replace('lki','lkbig')}<b>${list.length - 1} more picks today are Pro</b><span>See every ranked pick, the best 3-leg parlay of the day, and add them to your slip in one tap.</span><button class="btn pri" data-upgrade="picks">Unlock Pro · ₱249</button></div></div>` : '');
+    <div class="lockcta">${LOCK.replace('lki','lkbig')}<b>${list.length - 1} more picks today are Pro</b><span>See every ranked pick, the best 3-leg parlay of the day, and add them to your slip in one tap.</span><button class="btn pri" data-upgrade="picks">Unlock Pro · ₱${proPrice()}</button></div></div>` : '');
 }
 function drawPicks(){
   const el = $('#picks'); if (!el) return;
